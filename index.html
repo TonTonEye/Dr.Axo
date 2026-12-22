@@ -767,45 +767,49 @@ let celebrateUntil = 0;
 let lastBossHit = null; // {block, dmg, ts}
 let quizRevealed = false;
 
+function mergeState(parsed){
+  const def = defaultState();
+  if(!parsed || !Array.isArray(parsed.vls) || parsed.vls.length < 150) return def;
+  const needsVlUpgrade = parsed.vls.length < def.vls.length;
+  const merged = Object.assign(def, parsed);
+  merged.axo = Object.assign(def.axo, parsed.axo || {});
+  merged.quiz = Object.assign(def.quiz, parsed.quiz || {});
+  if(needsVlUpgrade){
+    const oldMap = new Map(parsed.vls.map(x => [x.id, x]));
+    merged.vls = def.vls.map(v => {
+      const old = oldMap.get(v.id);
+      if(!old) return v;
+      const keepSt = (v.st === "open" && old.st !== "open") ? old.st : v.st;
+      return Object.assign({}, v, {
+        st: keepSt,
+        learnSec: old.learnSec||0,
+        revSec: old.revSec||0,
+        revCount: old.revCount||0
+      });
+    });
+  } else {
+    merged.vls = parsed.vls.map(v => Object.assign({learnSec:0, revSec:0, revCount:0}, v));
+  }
+  merged.days = (parsed.days || def.days).map((d, i) => {
+    const defD = DEFAULT_DAYS[i] || {type:"full", focus:""};
+    return {d: d.d || defD.d, lbl: d.lbl || defD.lbl, type: d.type || defD.type, focus: d.focus || defD.focus, b: Number(d.b)||0, g: Number(d.g)||0};
+  });
+  if(!Array.isArray(merged.sessions)) merged.sessions = [];
+  if(needsVlUpgrade && merged.manualBlueKph === 95) merged.manualBlueKph = 20;
+  return merged;
+}
+
 function loadState(){
   try{
     let raw = localStorage.getItem(STORAGE_KEY);
-    let migrated = false;
     if(!raw){
       for(const k of PREV_KEYS){
         const r = localStorage.getItem(k);
-        if(r){ raw = r; migrated = true; break; }
+        if(r){ raw = r; break; }
       }
     }
     if(!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const def = defaultState();
-    if(!parsed.vls || !Array.isArray(parsed.vls) || parsed.vls.length < 150) return def;
-    const merged = Object.assign(def, parsed);
-    merged.axo = Object.assign(def.axo, parsed.axo || {});
-    merged.quiz = Object.assign(def.quiz, parsed.quiz || {});
-    if(migrated){
-      const oldMap = new Map((parsed.vls || []).map(x => [x.id, x]));
-      merged.vls = def.vls.map(v => {
-        const old = oldMap.get(v.id);
-        if(!old) return v;
-        return Object.assign({}, v, {
-          st: (parsed.vls.length === 209 ? old.st : v.st),
-          learnSec: old.learnSec||0,
-          revSec: old.revSec||0,
-          revCount: old.revCount||0
-        });
-      });
-    } else {
-      merged.vls = merged.vls.map(v => Object.assign({learnSec:0, revSec:0, revCount:0}, v));
-    }
-    merged.days = merged.days.map((d, i) => {
-      const defD = DEFAULT_DAYS[i] || {type:"full", focus:""};
-      return {d: d.d || defD.d, lbl: d.lbl || defD.lbl, type: d.type || defD.type, focus: d.focus || defD.focus, b: Number(d.b)||0, g: Number(d.g)||0};
-    });
-    if(!Array.isArray(merged.sessions)) merged.sessions = [];
-    if(migrated && merged.manualBlueKph === 95) merged.manualBlueKph = 20;
-    return merged;
+    return mergeState(JSON.parse(raw));
   }catch(e){
     return defaultState();
   }
@@ -2288,7 +2292,7 @@ async function gistPull(){
     if(!raw) throw new Error("Keine lernplan_state.json im Gist gefunden");
     const parsed = JSON.parse(raw);
     pushUndo("Gist-Stand geladen");
-    state = Object.assign(defaultState(), parsed);
+    state = mergeState(parsed);
     saveState();
     renderAll();
     statusEl.textContent = "✅ Stand erfolgreich aus deinem Gist geladen!";
@@ -2598,7 +2602,7 @@ document.getElementById("modalImportBtn").addEventListener("click", () => {
     const parsed = JSON.parse(document.getElementById("modalText").value);
     if(!parsed.vls || !Array.isArray(parsed.vls)) throw new Error("Ungültiges Format");
     pushUndo("Backup geladen");
-    state = Object.assign(defaultState(), parsed);
+    state = mergeState(parsed);
     saveState(); renderAll();
     document.getElementById("modalBg").classList.remove("open");
     showToast("✅ Backup erfolgreich geladen!", true);
