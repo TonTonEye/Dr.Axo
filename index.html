@@ -317,7 +317,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="card-head">
         <div>
           <div class="card-title">Dynamischer Tagesplan (22. Dez 2026 – 13. Jan 2027)</div>
-          <p style="font-size:12.5px;color:var(--muted)"><strong>Kein Doppelabzug:</strong> Der Blau-Rest kommt immer live aus deiner <strong>VL-Liste</strong> (beim Abhaken/Timer wird <em>Gelernt B</em> automatisch gefüllt). Reviews (Grün) loggst du per ⏱️ Rep. / Freie Session oder abends direkt im Feld <em>Gelernt G</em>.</p>
+          <p style="font-size:12.5px;color:var(--muted)"><strong>Live-Blau &amp; mitwachsendes Grün (kein Doppelabzug):</strong> Sowohl Blau-Rest als auch Grün-Rest kommen live aus deiner <strong>VL-Liste</strong>. Jede neu gelernte VL wächst automatisch in den Grün-Rest mit ein; gemischte Reviews loggst du per ⏱️ Freie Session oder direkt in <em>Gelernt G</em>.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <span class="pill pill-blue" id="planBlauInfo"></span>
@@ -354,8 +354,8 @@ input[type=number]{-moz-appearance:textfield}
           <p style="font-size:12.5px;color:var(--muted)">Hake neue VLs hier ab oder starte <strong>⏱️ Lernen / ⏱️ Rep.</strong> — Rest-Karten, Tageslog und deine geschätzte Lernzeit aktualisieren sich überall automatisch.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <span class="pill pill-blue">✓ Blau automatisch live verknüpft</span>
-          <button class="btn btn-sm btn-green" id="syncGruenBtn">Grün-Rest aus VL-Liste abgleichen</button>
+          <span class="pill pill-blue">✓ Blau live aus VL-Liste</span>
+          <span class="pill pill-green">✓ Grün wächst live mit gelernten VLs</span>
         </div>
       </div>
 
@@ -703,7 +703,7 @@ const ANKI_FILTERS = [
 
 function defaultState(){
   return {
-    vls: DEFAULT_VLS.map(v => Object.assign({learnSec:0, revSec:0, revCount:0}, v)),
+    vls: DEFAULT_VLS.map(v => Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0}, v)),
     days: DEFAULT_DAYS.map(d => Object.assign({}, d)),
     planGruenTarget: 2451,
     autoPace: true,
@@ -765,21 +765,34 @@ function mergeState(parsed){
   const merged = Object.assign(def, parsed);
   merged.axo = Object.assign(def.axo, parsed.axo || {});
   merged.quiz = Object.assign(def.quiz, parsed.quiz || {});
+  const greenSessMap = new Map();
+  if(Array.isArray(parsed.sessions)){
+    for(const ss of parsed.sessions){
+      if(ss && ss.vlId && ss.mode !== "blue"){
+        greenSessMap.set(ss.vlId, (greenSessMap.get(ss.vlId)||0) + (Number(ss.cards)||0));
+      }
+    }
+  }
   if(needsVlUpgrade){
     const oldMap = new Map(parsed.vls.map(x => [x.id, x]));
     merged.vls = def.vls.map(v => {
       const old = oldMap.get(v.id);
       if(!old) return v;
       const keepSt = (v.st === "open" && old.st !== "open") ? old.st : v.st;
+      const revL = (typeof old.revLogged === "number") ? old.revLogged : (keepSt === "done" ? (greenSessMap.get(v.id)||0) : 0);
       return Object.assign({}, v, {
         st: keepSt,
         learnSec: old.learnSec||0,
         revSec: old.revSec||0,
-        revCount: old.revCount||0
+        revCount: old.revCount||0,
+        revLogged: revL
       });
     });
   } else {
-    merged.vls = parsed.vls.map(v => Object.assign({learnSec:0, revSec:0, revCount:0}, v));
+    merged.vls = parsed.vls.map(v => {
+      const revL = (typeof v.revLogged === "number") ? v.revLogged : (v.st === "done" ? (greenSessMap.get(v.id)||0) : 0);
+      return Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0}, v, {revLogged: revL});
+    });
   }
   merged.days = (parsed.days || def.days).map((d, i) => {
     const defD = DEFAULT_DAYS[i] || {type:"full", focus:""};
@@ -1038,8 +1051,22 @@ function calcPace(){
   };
 }
 
+const DEFAULT_OPEN_IDS = new Set(DEFAULT_VLS.filter(x => x.st === "open").map(x => x.id));
+
+function vlDueRev(v){
+  const k = Number(v.k) || 0;
+  const ar = Number(v.ar) || 0;
+  const an = Number(v.an) || 0;
+  if(v.st === "open") return ar;
+  if(v.st === "learned"){
+    if(DEFAULT_OPEN_IDS.has(v.id)) return k > 0 ? k : (ar + an);
+    return ar > 0 ? ar : k;
+  }
+  return 0;
+}
+
 function calcVlTotals(){
-  let openNew = 0, dueRev = 0, totalK = 0;
+  let openNew = 0, dueRev = 0, totalK = 0, vlRevLogged = 0, newlyAddedRev = 0;
   let openCnt = 0, learnedCnt = 0, doneCnt = 0;
   const blocks = {
     neuro:{name:"Neuro-Krake & Sinne", label:"Nervensystem & Sinne", weight:45, total:0, done:0, openNew:0, dueRev:0, vlTotal:0, vlDone:0},
@@ -1053,27 +1080,31 @@ function calcVlTotals(){
     totalK += k;
     b.total += k;
     b.vlTotal += 1;
+    const rev = vlDueRev(v);
     if(v.st === "open"){
       openCnt++;
       const rem = (v.an > 0) ? Math.min(v.an, k || v.an) : k;
       openNew += rem;
       b.openNew += rem;
       b.done += Math.max(0, k - rem);
-      if(v.ar > 0){ dueRev += v.ar; b.dueRev += v.ar; }
+      if(rev > 0){ dueRev += rev; b.dueRev += rev; }
     } else if(v.st === "learned"){
       learnedCnt++;
       b.done += k;
       b.vlDone += 1;
-      const rev = (v.ar > 0) ? v.ar : k;
       dueRev += rev;
       b.dueRev += rev;
+      if(DEFAULT_OPEN_IDS.has(v.id)){
+        newlyAddedRev += Math.max(0, rev - (Number(v.ar)||0));
+      }
     } else {
       doneCnt++;
       b.done += k;
       b.vlDone += 1;
+      vlRevLogged += (Number(v.revLogged) || 0);
     }
   }
-  return {openNew, dueRev, totalK, openCnt, learnedCnt, doneCnt, blocks};
+  return {openNew, dueRev, totalK, openCnt, learnedCnt, doneCnt, vlRevLogged, newlyAddedRev, blocks};
 }
 
 function calcSchedule(){
@@ -1084,7 +1115,11 @@ function calcSchedule(){
   const remBlau = vl.openNew;
   const loggedBlau = state.days.reduce((a,d) => a + (Number(d.b)||0), 0);
   const loggedGruen = state.days.reduce((a,d) => a + (Number(d.g)||0), 0);
-  const remGruen = Math.max(0, (Number(state.planGruenTarget)||0) - loggedGruen);
+  // Variante B (Live mitwachsend, kein Doppelabzug):
+  // vl.dueRev enthält alle fälligen Reviews aller offenen/gelernten VLs (wächst automatisch bei neu gelernten VLs).
+  // Freie/gemischte Reviews (loggedGruen minus bereits über VL-Status 'done' abgezogene Karten) werden davon abgezogen.
+  const freeRevLogged = Math.max(0, loggedGruen - vl.vlRevLogged);
+  const remGruen = Math.max(0, vl.dueRev - freeRevLogged);
 
   let blauUnits = 0, gruenUnits = 0;
   const todayDay = state.days.find(d => d.d === todayIso);
@@ -1171,7 +1206,7 @@ function startVlTimer(vlId){
   let mode = "blue", cards = v.an > 0 ? v.an : (Number(v.k) || 15);
   if(v.st === "learned"){
     mode = "green";
-    cards = v.ar > 0 ? v.ar : (Number(v.k) || 15);
+    cards = vlDueRev(v) || (Number(v.k) || 15);
   } else if(v.st === "done"){
     mode = "extra";
     cards = Number(v.k) || 15;
@@ -1273,7 +1308,12 @@ function finishVlTimer(){
       } else {
         v.revSec = (v.revSec || 0) + sec;
         v.revCount = (v.revCount || 0) + 1;
-        if(v.st === "learned") v.st = "done";
+        if(v.st === "learned"){
+          v.st = "done";
+          v.revLogged = (Number(v.revLogged)||0) + cards;
+        } else if(v.st === "done"){
+          v.revLogged = (Number(v.revLogged)||0) + cards;
+        }
       }
     }
   }
@@ -1546,7 +1586,8 @@ function renderKPIs(){
   const doneVls = t.learnedCnt + t.doneCnt;
   const pctVl = Math.round((doneVls / state.vls.length) * 100);
   const pctBlau = Math.min(100, Math.round(((2369 - s.remBlau) / 2369) * 100));
-  const pctGruen = state.planGruenTarget > 0 ? Math.min(100, Math.round((s.loggedGruen / state.planGruenTarget) * 100)) : 100;
+  const totalGruenLive = s.remGruen + s.loggedGruen;
+  const pctGruen = totalGruenLive > 0 ? Math.min(100, Math.round((s.loggedGruen / totalGruenLive) * 100)) : 100;
 
   const today = new Date();
   const examDate = new Date("2027-01-13T08:00:00");
@@ -1571,9 +1612,9 @@ function renderKPIs(){
       <div class="bar"><div style="width:${Math.max(0,pctBlau)}%;background:var(--primary)"></div></div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">Backlog Reviews (Grün)</div>
+      <div class="kpi-lbl">Fällige Reviews (Grün · live)</div>
       <div class="kpi-val" style="color:var(--green)">${fmtNum(s.remGruen)} <span style="font-size:14px;font-weight:700">(${fmtHours(s.gruenHoursNeeded)})</span></div>
-      <div class="kpi-sub">~${fmtNum(s.gruenPerFull)}/Volltag · Tempo: ${fmtNum(pace.greenKph)} K/h</div>
+      <div class="kpi-sub">~${fmtNum(s.gruenPerFull)}/Volltag · ${t.newlyAddedRev > 0 ? ("inkl. +" + fmtNum(t.newlyAddedRev) + " aus neuen VLs") : "wächst mit gelernten VLs"}</div>
       <div class="bar"><div style="width:${pctGruen}%;background:var(--green)"></div></div>
     </div>
     <div class="kpi">
@@ -1662,7 +1703,7 @@ function renderSchedule(){
   renderCockpit();
   const s = calcSchedule();
   document.getElementById("planBlauInfo").textContent = "Blau-Rest (VL-Liste): " + fmtNum(s.remBlau) + " (~" + fmtHours(s.blauHoursNeeded) + ")";
-  document.getElementById("planGruenInfo").textContent = "Grün-Rest: " + fmtNum(s.remGruen) + " (~" + fmtHours(s.gruenHoursNeeded) + ")";
+  document.getElementById("planGruenInfo").textContent = "Grün-Rest (live): " + fmtNum(s.remGruen) + " (~" + fmtHours(s.gruenHoursNeeded) + ")";
   document.getElementById("planHoursInfo").textContent = "Ø Volltag: ~" + fmtHours(s.hoursPerFull);
   const todayIso = getTodayStr();
 
@@ -1735,8 +1776,9 @@ function renderVLList(){
     const stLbl = v.st === "open" ? "○ Offen" : (v.st === "learned" ? "● Gelernt" : "✓ Repetiert");
     const ergBadge = v.e ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">✓ erg.</span>` : `<span class="pill pill-amber" style="padding:2px 7px;font-size:11px">⏳ offen</span>`;
     const apBadge = v.ap ? `<span class="pill pill-red" style="padding:2px 7px;font-size:11px" title="${esc(v.ap[3])}">🔥 ${v.ap[0]}× AP (${esc(v.ap[2])})</span>` : "";
+    const dueG = vlDueRev(v);
     const ankiInfo = (v.st === "open" && v.an > 0) ? `<span class="pill pill-blue" style="padding:2px 7px;font-size:11px">${v.an} neu (~${fmtHours(v.an/pace.blueKph)})</span>` :
-                     (v.st === "learned" && v.ar > 0) ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">${v.ar} grün (~${fmtHours(v.ar/pace.greenKph)})</span>` : "";
+                     (v.st === "learned" && dueG > 0) ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">${dueG} grün (~${fmtHours(dueG/pace.greenKph)})</span>` : "";
     const timeLog = (v.learnSec ? `<span class="pill pill-purple" style="padding:2px 7px;font-size:11px">⏱️ Gel.: ${Math.max(1,Math.round(v.learnSec/60))}m</span>` : "") +
                     (v.revSec ? `<span class="pill pill-teal" style="padding:2px 7px;font-size:11px">🔁 Rep.: ${Math.max(1,Math.round(v.revSec/60))}m</span>` : "");
     const noteBadge = v.n ? `<span class="pill pill-muted" style="padding:2px 7px;font-size:11px">${esc(v.n)}</span>` : "";
@@ -2034,12 +2076,15 @@ function cycleVLStatus(id, fromAxo){
   if(!v) return;
   pushUndo("VL " + v.id + " geändert");
   const prev = v.st;
+  const prevDueG = vlDueRev(v);
   const next = fromAxo ? "learned" : (prev === "open" ? "learned" : (prev === "learned" ? "done" : "open"));
   v.st = next;
   const cards = v.an > 0 ? v.an : (Number(v.k) || 0);
   const today = state.days.find(d => d.d === getTodayStr());
 
   if(prev === "open" && next === "learned"){
+    const newDueG = vlDueRev(v);
+    const addedG = Math.max(0, newDueG - prevDueG);
     const xpGain = Math.max(15, cards * 2);
     const coinGain = Math.max(8, Math.round(cards * 0.8));
     state.axo.xp += xpGain;
@@ -2047,9 +2092,23 @@ function cycleVLStatus(id, fromAxo){
     state.axo.speech = "⚔️ Volltreffer! -" + cards + " HP auf den Block-Boss (+" + xpGain + " XP)!";
     if(today) today.b = (Number(today.b)||0) + cards;
     triggerCelebrate(v.b, cards);
-    showToast("⚔️ " + v.t + " → Gelernt (-" + cards + " Boss-HP, +" + xpGain + " XP)", true);
+    showToast("⚔️ " + v.t + " → Gelernt (+" + addedG + " in Grün-Rest, +" + xpGain + " XP)", true);
+  } else if(prev === "learned" && next === "done"){
+    const revCards = prevDueG || (Number(v.k) || 0);
+    if(today && revCards > 0) today.g = (Number(today.g)||0) + revCards;
+    v.revLogged = (Number(v.revLogged)||0) + revCards;
+    const xpGain = Math.max(10, Math.round(revCards * 1.2));
+    const coinGain = Math.max(5, Math.round(revCards * 0.5));
+    state.axo.xp += xpGain;
+    state.axo.coins += coinGain;
+    state.axo.speech = "✅ Repetiert! " + revCards + " grüne Karten sitzen (+" + xpGain + " XP)!";
+    showToast("✓ " + v.t + " → Repetiert (-" + revCards + " Grün-Rest, +" + xpGain + " XP)", true);
   } else if(prev !== "open" && next === "open"){
     if(today) today.b = Math.max(0, (Number(today.b)||0) - cards);
+    if(prev === "done" && (Number(v.revLogged)||0) > 0){
+      if(today) today.g = Math.max(0, (Number(today.g)||0) - (Number(v.revLogged)||0));
+      v.revLogged = 0;
+    }
     showToast(v.t + " → wieder Offen", true);
   } else {
     showToast(v.t + " → Repetiert", true);
@@ -2312,6 +2371,7 @@ document.addEventListener("change", function(e){
       pushUndo("Kartenzahl " + v.id);
       v.k = Math.max(0, parseInt(e.target.value, 10) || 0);
       if(v.st === "open") v.an = v.k;
+      else if(v.st === "learned" && v.ar > v.k) v.ar = v.k;
       saveState(); renderAll();
     }
   } else if(e.target.id === "autoPaceToggle"){
@@ -2434,14 +2494,7 @@ document.getElementById("vlSortMode").addEventListener("change", renderVLList);
 document.getElementById("apSearch").addEventListener("input", renderAP);
 document.getElementById("axoQuickBlock").addEventListener("change", renderAxo);
 
-// Sync Grün button
-document.getElementById("syncGruenBtn").addEventListener("click", () => {
-  const t = calcVlTotals(), s = calcSchedule();
-  pushUndo("Grün-Rest synchronisiert");
-  state.planGruenTarget = t.dueRev + s.loggedGruen;
-  saveState(); renderAll();
-  showToast("Tagesplan-Grün auf " + fmtNum(t.dueRev) + " fällige Reviews abgeglichen", true);
-});
+// Grün-Rest wächst live aus VL-Liste (Variante B)
 
 // Pet Axo -> cute wiggle + encouragement
 function petAxo(){
