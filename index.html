@@ -295,6 +295,25 @@ input[type=number]{-moz-appearance:textfield}
 
 .pharma-vl-card{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
 .pharma-vl-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+/* === v9.9 NUR ZUSAMMENFASSUNG (SKIP REVIEW) & VL-NOTIZEN === */
+.skiprev-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.skiprev-btn:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.skiprev-btn.on{border-color:var(--amber);background:var(--amber);color:#fff}
+.vlnote-btn{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.vlnote-btn:hover{border-color:var(--purple);color:var(--purple);background:var(--purple-soft)}
+.vlnote-btn.has-note,.vlnote-btn.open{border-color:var(--purple);background:var(--purple-soft);color:var(--purple)}
+.vl-row.is-skiprev{border-style:dashed}
+.vlnote-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--purple-soft);color:var(--purple);border:1px solid rgba(124,58,237,.28);cursor:pointer}
+.vlnote-pill:hover{filter:brightness(.95)}
+.vl-note-drawer{flex-basis:100%;width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(124,58,237,.3);background:var(--surface2);display:none}
+.vl-note-drawer.open{display:block}
+.vl-note-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.vl-note-in{flex:1;min-width:220px;padding:6px 10px;border:1.5px solid var(--border2);border-radius:8px;background:var(--surface);font-size:12.5px}
+.vl-note-in:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-soft)}
+.vl-note-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.vl-note-chip{padding:3px 8px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .12s}
+.vl-note-chip:hover{border-color:var(--purple);color:var(--purple);background:var(--purple-soft)}
+
 
 </style>
 </head>
@@ -326,7 +345,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="brand-ico">🩺</div>
       <div>
         <h1>Masterprüfung 9. Sem. · Lernplan, VL-Timer &amp; Dr. Axo</h1>
-        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (300 MC-Fragen 22–26 mit Optionen &amp; MC≠Anki-Check) · v9.7</p>
+        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (300 MC-Fragen 22–26 mit Optionen &amp; MC≠Anki-Check) · Tageswechsel 04:00 Uhr (wie Anki) · v9.9</p>
       </div>
     </div>
     <div class="top-actions">
@@ -398,7 +417,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="card-head">
         <div>
           <div class="card-title">Dynamischer Tagesplan (22. Dez 2026 – 13. Jan 2027)</div>
-          <p style="font-size:12.5px;color:var(--muted)"><strong>Blau &amp; Gesamt-Grün zum Abarbeiten (kein Doppelabzug):</strong> Der Grün-Rest enthält von Anfang an <strong>alle</strong> noch nicht repetierten VLs (alter Backlog + neue VLs). Beim Lernen neuer VLs addiert sich nichts mehr oben drauf – Grün sinkt nur noch beim Repetieren (⏱️ Rep., ⏱️ Freie Session oder <em>Gelernt G</em>).</p>
+          <p style="font-size:12.5px;color:var(--muted)"><strong>Tageswechsel um 04:00 Uhr</strong> (wie in Anki – Lernen bis 03:59 zählt noch zum laufenden Tag). <strong>Blau &amp; Gesamt-Grün (kein Doppelabzug):</strong> Der Grün-Rest enthält von Anfang an <strong>alle</strong> noch nicht repetierten VLs (alter Backlog + neue VLs). Beim Lernen neuer VLs addiert sich nichts mehr oben drauf – Grün sinkt nur noch beim Repetieren (⏱️ Rep., ⏱️ Freie Session oder <em>Gelernt G</em>).</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <span class="pill pill-blue" id="planBlauInfo"></span>
@@ -432,7 +451,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="card-head">
         <div>
           <div class="card-title">Vorlesungsliste 9. Semester (209 VLs · zentrale Steuerung für neue Karten)</div>
-          <p style="font-size:12.5px;color:var(--muted)">Hake neue VLs hier ab oder starte <strong>⏱️ Lernen / ⏱️ Rep.</strong> — Rest-Karten, Tageslog und deine geschätzte Lernzeit aktualisieren sich überall automatisch.</p>
+          <p style="font-size:12.5px;color:var(--muted)">Hake neue VLs ab, starte <strong>⏱️ Lernen / ⏱️ Rep.</strong> oder markiere simple VLs mit <strong>📄 Nur ZF</strong> (deren grüne Reviews zählen dann nicht zur Totalmenge) und ergänze per <strong>📝</strong> eigene Notizen.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <span class="pill pill-blue">✓ Blau live aus VL-Liste</span>
@@ -454,6 +473,8 @@ input[type=number]{-moz-appearance:textfield}
           <option value="open">○ Nur Offen (Blau)</option>
           <option value="learned">● Gelernt (Grün fällig)</option>
           <option value="done">✓ Repetiert (0 fällig)</option>
+          <option value="skiprev">📄 Nur Zusammenfassung (0 Grün)</option>
+          <option value="hasnote">📝 Mit eigener Notiz</option>
           <option value="noterg">⏳ Noch nicht ergänzt (Sheet)</option>
           <option value="hasap">📋 Alle VLs mit Altfragen (MC 22–26)</option>
           <option value="hasdiff">⚠️ VLs mit MC ≠ Anki Hinweis (23)</option>
@@ -774,6 +795,7 @@ const PHARMA_AP = [{"id": "0.32.1", "t": "Das ärztliche Rezept", "qs": [{"y": "
 const openApVls = new Set();
 const openApTableVls = new Set();
 const openPharmaVls = new Set();
+const openNoteVls = new Set();
 const AP_LETTERS = ["A","B","C","D","E","F"];
 const apCardState = {}; // cardKey -> {revealed:bool, pickedSingle:num|null, pickedKprim:{idx:bool}}
 const apScopeQuestions = {}; // scopeKey -> qs array
@@ -971,7 +993,7 @@ const ANKI_FILTERS = [
 
 function defaultState(){
   return {
-    vls: DEFAULT_VLS.map(v => Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0}, v)),
+    vls: DEFAULT_VLS.map(v => Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0, skipRev:false, uNote:""}, v)),
     days: DEFAULT_DAYS.map(d => Object.assign({}, d)),
     planGruenTarget: 2451,
     autoPace: true,
@@ -1053,13 +1075,15 @@ function mergeState(parsed){
         learnSec: old.learnSec||0,
         revSec: old.revSec||0,
         revCount: old.revCount||0,
-        revLogged: revL
+        revLogged: revL,
+        skipRev: !!old.skipRev,
+        uNote: typeof old.uNote === "string" ? old.uNote : ""
       });
     });
   } else {
     merged.vls = parsed.vls.map(v => {
       const revL = (typeof v.revLogged === "number") ? v.revLogged : (v.st === "done" ? (greenSessMap.get(v.id)||0) : 0);
-      return Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0}, v, {revLogged: revL});
+      return Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0, skipRev:false, uNote:""}, v, {revLogged: revL, skipRev: !!v.skipRev, uNote: typeof v.uNote === "string" ? v.uNote : ""});
     });
   }
   merged.days = (parsed.days || def.days).map((d, i) => {
@@ -1174,13 +1198,27 @@ function esc(s){
   return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
+const DAY_ROLLOVER_HOUR = 4; // Neuer Lerntag startet um 04:00 Uhr morgens (wie Anki)
+
+function getStudyDateObj(){
+  const d = new Date();
+  if(d.getHours() < DAY_ROLLOVER_HOUR) d.setDate(d.getDate() - 1);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function isLateNightSession(){
+  return (new Date()).getHours() < DAY_ROLLOVER_HOUR;
+}
+
 function getTodayStr(){
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth()+1).padStart(2,"0");
-  const d = String(now.getDate()).padStart(2,"0");
-  const iso = y + "-" + m + "-" + d;
+  const d = getStudyDateObj();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  const iso = y + "-" + m + "-" + day;
   if(state.days.some(x => x.d === iso)) return iso;
+  if(state.days.length && iso > state.days[state.days.length - 1].d) return state.days[state.days.length - 1].d;
   return "2026-12-23";
 }
 
@@ -1322,7 +1360,7 @@ function calcPace(){
 
 const DEFAULT_OPEN_IDS = new Set(DEFAULT_VLS.filter(x => x.st === "open").map(x => x.id));
 
-function vlDueRev(v){
+function vlRawRev(v){
   if(v.st === "done") return 0;
   const k = Number(v.k) || 0;
   const ar = Number(v.ar) || 0;
@@ -1331,9 +1369,15 @@ function vlDueRev(v){
   return ar > 0 ? ar : k;
 }
 
+function vlDueRev(v){
+  if(v.st === "done" || v.skipRev) return 0;
+  return vlRawRev(v);
+}
+
 function calcVlTotals(){
   let openNew = 0, dueRev = 0, totalK = 0, vlRevLogged = 0;
   let openCnt = 0, learnedCnt = 0, doneCnt = 0;
+  let skipRevCnt = 0, skipRevSaved = 0;
   const blocks = {
     neuro:{name:"Neuro-Krake & Sinne", label:"Nervensystem & Sinne", weight:48, total:0, done:0, openNew:0, dueRev:0, vlTotal:0, vlDone:0},
     per:{name:"Psyche-Sphinx & Recht", label:"Psyche, Ethik & Recht", weight:48, total:0, done:0, openNew:0, dueRev:0, vlTotal:0, vlDone:0},
@@ -1347,6 +1391,10 @@ function calcVlTotals(){
     b.total += k;
     b.vlTotal += 1;
     const rev = vlDueRev(v);
+    if(v.skipRev){
+      skipRevCnt++;
+      if(v.st !== "done") skipRevSaved += vlRawRev(v);
+    }
     if(v.st === "open"){
       openCnt++;
       const rem = (v.an > 0) ? Math.min(v.an, k || v.an) : k;
@@ -1368,7 +1416,7 @@ function calcVlTotals(){
       vlRevLogged += (Number(v.revLogged) || 0);
     }
   }
-  return {openNew, dueRev, totalK, openCnt, learnedCnt, doneCnt, vlRevLogged, blocks};
+  return {openNew, dueRev, totalK, openCnt, learnedCnt, doneCnt, vlRevLogged, skipRevCnt, skipRevSaved, blocks};
 }
 
 function calcSchedule(){
@@ -1853,9 +1901,9 @@ function renderKPIs(){
   const totalGruenLive = s.remGruen + s.loggedGruen;
   const pctGruen = totalGruenLive > 0 ? Math.min(100, Math.round((s.loggedGruen / totalGruenLive) * 100)) : 100;
 
-  const today = new Date();
-  const examDate = new Date("2027-01-13T08:00:00");
-  const daysLeft = Math.max(0, Math.ceil((examDate - today) / 86400000));
+  const studyToday = getStudyDateObj();
+  const examDay = new Date(2027, 0, 13, 0, 0, 0, 0);
+  const daysLeft = Math.max(0, Math.round((examDay - studyToday) / 86400000));
   const fcColor = fc.ptsMid >= 105 ? "var(--green)" : (fc.ptsMid >= 90 ? "var(--amber)" : "var(--red)");
 
   const qDone = (state.quiz.solved || []).length;
@@ -1878,7 +1926,7 @@ function renderKPIs(){
     <div class="kpi">
       <div class="kpi-lbl">Gesamt-Reviews (Grün · 1× alles)</div>
       <div class="kpi-val" style="color:var(--green)">${fmtNum(s.remGruen)} <span style="font-size:14px;font-weight:700">(${fmtHours(s.gruenHoursNeeded)})</span></div>
-      <div class="kpi-sub">~${fmtNum(s.gruenPerFull)}/Volltag · Tempo: ${fmtNum(pace.greenKph)} K/h (inkl. neue VLs)</div>
+      <div class="kpi-sub">~${fmtNum(s.gruenPerFull)}/Volltag · Tempo: ${fmtNum(pace.greenKph)} K/h${t.skipRevCnt ? ` · 📄 ${t.skipRevCnt}× Nur ZF (−${fmtNum(t.skipRevSaved)} K)` : " (inkl. neue VLs)"}</div>
       <div class="bar"><div style="width:${pctGruen}%;background:var(--green)"></div></div>
     </div>
     <div class="kpi">
@@ -1916,7 +1964,7 @@ function renderCockpit(){
   const endM = totalMin % 60;
   const endStr = String(endH).padStart(2,"0") + ":" + String(endM).padStart(2,"0");
 
-  document.getElementById("faTime").textContent = remH <= 0.02 ? "🎉 Tagesziel erreicht!" : ("ca. " + endStr + " Uhr");
+  document.getElementById("faTime").textContent = remH <= 0.02 ? "🎉 Tagesziel erreicht!" : ("ca. " + endStr + " Uhr" + (totalMin >= 1440 ? " 🌙" : ""));
   document.getElementById("faDetail").textContent = activeDay.lbl + ": noch " + fmtNum(remB) + " Blau + " + fmtNum(remG) + " Grün = ~" + fmtHours(remH) + " Netto + " + (state.faBreak||0) + "m Pause";
   document.getElementById("faSpeedPills").innerHTML = `
     <span class="pill pill-blue">🔵 ${fmtNum(pace.blueKph)} K/h</span>
@@ -1967,7 +2015,8 @@ function renderSchedule(){
   renderCockpit();
   const s = calcSchedule();
   document.getElementById("planBlauInfo").textContent = "Blau-Rest (VL-Liste): " + fmtNum(s.remBlau) + " (~" + fmtHours(s.blauHoursNeeded) + ")";
-  document.getElementById("planGruenInfo").textContent = "Grün-Rest (gesamt): " + fmtNum(s.remGruen) + " (~" + fmtHours(s.gruenHoursNeeded) + ")";
+  const vlTotS = calcVlTotals();
+  document.getElementById("planGruenInfo").textContent = "Grün-Rest (gesamt): " + fmtNum(s.remGruen) + " (~" + fmtHours(s.gruenHoursNeeded) + ")" + (vlTotS.skipRevSaved ? " · −" + fmtNum(vlTotS.skipRevSaved) + " Nur ZF" : "");
   document.getElementById("planHoursInfo").textContent = "Ø Volltag: ~" + fmtHours(s.hoursPerFull);
   const todayIso = getTodayStr();
 
@@ -1989,7 +2038,7 @@ function renderSchedule(){
       : "—";
 
     return `<tr class="${trCls}">
-      <td style="white-space:nowrap;font-weight:700">${esc(d.lbl)}${isToday?' <span class="pill pill-blue" style="margin-left:3px">Heute</span>':''}</td>
+      <td style="white-space:nowrap;font-weight:700">${esc(d.lbl)}${isToday?(isLateNightSession()?' <span class="pill pill-purple" style="margin-left:3px" title="Neuer Tag startet erst um 04:00 Uhr (wie Anki)">Heute 🌙 bis 04:00</span>':' <span class="pill pill-blue" style="margin-left:3px">Heute</span>'):''}</td>
       <td>${typeHtml}</td>
       <td style="font-weight:700;color:var(--primary)">${dp.sollB ? fmtNum(dp.sollB) : "—"}</td>
       <td style="font-weight:700;color:var(--green)">${dp.sollG ? fmtNum(dp.sollG) : "—"}</td>
@@ -2014,6 +2063,8 @@ function renderVLList(){
     if(stF === "open" && v.st !== "open") return false;
     if(stF === "learned" && v.st !== "learned") return false;
     if(stF === "done" && v.st !== "done") return false;
+    if(stF === "skiprev" && !v.skipRev) return false;
+    if(stF === "hasnote" && !(v.uNote && v.uNote.trim())) return false;
     if(stF === "noterg" && v.e) return false;
     if(stF === "hasap" && !AP_QUESTIONS[v.id]) return false;
     if(stF === "hasdiff" && !(AP_QUESTIONS[v.id] && AP_QUESTIONS[v.id].some(x => x.diff))) return false;
@@ -2021,7 +2072,7 @@ function renderVLList(){
     if(stF === "drive" && !(v.n && (v.n.includes("Drive-Update") || v.n.includes("prüfen ob im Anki")))) return false;
     if(q){
       const apQText = AP_QUESTIONS[v.id] ? AP_QUESTIONS[v.id].map(x => x.y + " " + x.q + " " + (x.opts ? x.opts.join(" ") : "") + " " + x.a + " " + x.e + (x.diff ? (" " + x.diff.title + " " + x.diff.mc + " " + x.diff.anki) : "")).join(" ") : "";
-      const hay = (v.id + " " + v.t + " " + v.s + " " + v.n + " " + (v.ap ? v.ap[3] : "") + " " + apQText).toLowerCase();
+      const hay = (v.id + " " + v.t + " " + v.s + " " + v.n + " " + (v.uNote || "") + " " + (v.skipRev ? "nur zusammenfassung zf simpel kein repetieren " : "") + (v.ap ? v.ap[3] : "") + " " + apQText).toLowerCase();
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -2033,41 +2084,74 @@ function renderVLList(){
 
   const sumK = filtered.reduce((a,v) => a + (Number(v.k)||0), 0);
   const sumOpen = filtered.filter(v => v.st === "open").reduce((a,v) => a + (v.an > 0 ? Math.min(v.an, v.k||v.an) : (Number(v.k)||0)), 0);
+  const sumGreen = filtered.reduce((a,v) => a + vlDueRev(v), 0);
+  const sumSkipCnt = filtered.filter(v => v.skipRev).length;
+  const sumSkipSaved = filtered.filter(v => v.skipRev && v.st !== "done").reduce((a,v) => a + vlRawRev(v), 0);
   document.getElementById("vlSummaryStrip").innerHTML = `
     <span class="pill pill-muted">Angezeigt: ${filtered.length} VLs</span>
     <span class="pill pill-blue">Offene Blau: ${fmtNum(sumOpen)} (~${fmtHours(sumOpen / pace.blueKph)})</span>
+    <span class="pill pill-green">Zählende Grün: ${fmtNum(sumGreen)} (~${fmtHours(sumGreen / pace.greenKph)})</span>
+    ${sumSkipCnt ? `<span class="pill pill-amber">📄 Nur ZF: ${sumSkipCnt} VLs (−${fmtNum(sumSkipSaved)} Grün)</span>` : ""}
     <span class="pill pill-purple">Gesamt-Karten (K): ${fmtNum(sumK)}</span>
   `;
 
   function renderRow(v){
-    const stLbl = v.st === "open" ? "○ Offen" : (v.st === "learned" ? "● Gelernt" : "✓ Repetiert");
+    const stLbl = v.st === "open" ? "○ Offen" : (v.st === "learned" ? "● Gelernt" : (v.skipRev ? "✓ Erledigt" : "✓ Repetiert"));
     const ergBadge = v.e ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">✓ erg.</span>` : `<span class="pill pill-amber" style="padding:2px 7px;font-size:11px">⏳ offen</span>`;
     const apBadge = v.ap ? `<span class="pill pill-red" style="padding:2px 7px;font-size:11px" title="${esc(v.ap[3])}">🔥 ${v.ap[0]}× AP (${esc(v.ap[2])})</span>` : "";
     const dueG = vlDueRev(v);
+    const rawG = vlRawRev(v);
+    const skipBadge = v.skipRev
+      ? `<span class="pill pill-amber" style="padding:2px 7px;font-size:11px" title="Grüne Reviews dieser VL sind aus der Totalmenge ausgeschlossen">📄 Nur ZF · 0 Grün${rawG > 0 ? ` (−${rawG} K)` : ""}</span>`
+      : "";
     const ankiInfo = (v.st === "open" && v.an > 0) ? `<span class="pill pill-blue" style="padding:2px 7px;font-size:11px">${v.an} neu (~${fmtHours(v.an/pace.blueKph)})</span>` :
                      (v.st === "learned" && dueG > 0) ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">${dueG} grün (~${fmtHours(dueG/pace.greenKph)})</span>` : "";
     const timeLog = (v.learnSec ? `<span class="pill pill-purple" style="padding:2px 7px;font-size:11px">⏱️ Gel.: ${Math.max(1,Math.round(v.learnSec/60))}m</span>` : "") +
                     (v.revSec ? `<span class="pill pill-teal" style="padding:2px 7px;font-size:11px">🔁 Rep.: ${Math.max(1,Math.round(v.revSec/60))}m</span>` : "");
     const noteBadge = v.n ? `<span class="pill pill-muted" style="padding:2px 7px;font-size:11px">${esc(v.n)}</span>` : "";
+    const hasUNote = !!(v.uNote && v.uNote.trim());
+    const uNoteBadge = hasUNote ? `<span class="vlnote-pill" data-vl-note-toggle="${esc(v.id)}" title="Eigene Notiz bearbeiten">📝 ${esc(v.uNote.trim())}</span>` : "";
     const isRun = state.activeTimer && state.activeTimer.vlId === v.id;
-    const tBtnLbl = isRun ? "⏱️ Läuft" : (v.st === "open" ? "⏱️ Lernen" : "⏱️ Rep.");
+    const tBtnLbl = isRun ? "⏱️ Läuft" : (v.st === "open" ? "⏱️ Lernen" : (v.skipRev ? "⏱️ Rep. (opt.)" : "⏱️ Rep."));
     const tBtnCls = isRun ? "btn-amber" : (v.st === "open" ? "btn-primary" : "btn-green");
     const apQs = AP_QUESTIONS[v.id] || null;
     const apOpen = apQs && openApVls.has(v.id);
+    const noteOpen = openNoteVls.has(v.id);
     const safeKey = "vl_" + v.id.replace(/[^a-zA-Z0-9]/g, "_");
     const hasApDiff = apQs && apQs.some(x => x.diff);
     const apToggleBtn = apQs ? `<button type="button" class="ap-toggle-btn ${apOpen?'open':''}" data-ap-toggle="${esc(v.id)}" title="Geprüfte MC-Altfragen (2022–2026) mit Antwortmöglichkeiten &amp; Anki-Abgleich ausklappen">📋 Altfragen (${apQs.length})${hasApDiff?' ⚠️':''} <span class="ap-chev">▾</span></button>` : "";
+    const skipBtn = `<button type="button" class="skiprev-btn ${v.skipRev?'on':''}" data-vl-skiprev="${esc(v.id)}" title="Simpel / nur Zusammenfassung lesen – grüne Reviews dieser VL zählen nicht zur Totalmenge">${v.skipRev ? "📄 Nur ZF ✓" : "📄 Nur ZF"}</button>`;
+    const noteBtn = `<button type="button" class="vlnote-btn ${hasUNote?'has-note':''} ${noteOpen?'open':''}" data-vl-note-toggle="${esc(v.id)}" title="Eigene Notiz zur VL schreiben (z. B. nur Zusammenfassung lesen)">📝${hasUNote ? " Notiz" : ""}</button>`;
+    const noteDrawer = noteOpen ? `<div class="vl-note-drawer open">
+      <div class="vl-note-row">
+        <input type="text" class="vl-note-in" id="vlnote_in_${safeKey}" data-vl-note-input="${esc(v.id)}" value="${esc(v.uNote || "")}" placeholder="Eigene Notiz (z. B. simpel – nur Zusammenfassung überfliegen falls nötig)...">
+        <button type="button" class="btn btn-sm btn-purple" data-vl-note-save="${esc(v.id)}">💾 Speichern</button>
+        ${hasUNote ? `<button type="button" class="btn btn-sm" data-vl-note-clear="${esc(v.id)}" title="Notiz löschen">🗑️</button>` : ""}
+        <button type="button" class="btn btn-sm" data-vl-note-toggle="${esc(v.id)}">✕</button>
+      </div>
+      <div class="vl-note-chips">
+        <span style="font-size:11px;font-weight:700;color:var(--muted)">Schnell-Notiz:</span>
+        <button type="button" class="vl-note-chip" data-vl-note-preset="${esc(v.id)}::Nur Zusammenfassung lesen (falls nötig)">📄 Nur Zusammenfassung lesen</button>
+        <button type="button" class="vl-note-chip" data-vl-note-preset="${esc(v.id)}::Simpel – kein Grün-Rep. nötig">⚡ Simpel – kein Rep. nötig</button>
+        <button type="button" class="vl-note-chip" data-vl-note-preset="${esc(v.id)}::Nur Altfragen kurz anschauen">🎯 Nur Altfragen anschauen</button>
+        <label style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--amber)">
+          <input type="checkbox" data-vl-skiprev-chk="${esc(v.id)}" ${v.skipRev ? "checked" : ""}> Grüne aus Totalmenge raus (0 Grün)
+        </label>
+      </div>
+    </div>` : "";
     const apDrawer = apQs ? `<div class="vl-ap-drawer ${apOpen?'open':''}" id="apdrawer_${safeKey}">${apOpen ? renderApCardsHtml(apQs, safeKey) : ""}</div>` : "";
 
-    return `<div class="vl-row st-${v.st} ${isRun?'is-running':''}">
+    return `<div class="vl-row st-${v.st} ${v.skipRev?'is-skiprev':''} ${isRun?'is-running':''}">
       <div class="vl-left">
         <button class="st-btn ${v.st}" data-vl-cycle="${esc(v.id)}">${stLbl}</button>
         <div class="vl-meta">
           <div class="vl-title"><span class="vl-code">${esc(v.id)}</span>${esc(v.t)}</div>
-          <div class="vl-tags">${ergBadge}${ankiInfo}${timeLog}${apBadge}${noteBadge}</div>
+          <div class="vl-tags">${ergBadge}${skipBadge}${ankiInfo}${timeLog}${apBadge}${uNoteBadge}${noteBadge}</div>
         </div>
       </div>
       <div class="vl-right">
+        ${skipBtn}
+        ${noteBtn}
         ${apToggleBtn}
         <button class="btn btn-sm ${tBtnCls}" data-start-timer="${esc(v.id)}" title="VL-Timer passend zum aktuellen Status starten">${tBtnLbl}</button>
         <div class="k-box">
@@ -2075,6 +2159,7 @@ function renderVLList(){
           <input id="k_${esc(v.id)}" class="k-in" type="number" min="0" data-vl-k="${esc(v.id)}" value="${v.k}">
         </div>
       </div>
+      ${noteDrawer}
       ${apDrawer}
     </div>`;
   }
@@ -2220,9 +2305,9 @@ function renderStats(){
   `;
 
   const buckets = [
-    {lbl:"🌅 Vormittag (06–12)", fn: h => h >= 6 && h < 12},
+    {lbl:"🌅 Morgen (04–12)", fn: h => h >= 4 && h < 12},
     {lbl:"☀️ Nachmittag (12–18)", fn: h => h >= 12 && h < 18},
-    {lbl:"🌙 Abend (18–06)", fn: h => h >= 18 || h < 6}
+    {lbl:"🌙 Abend / Nacht (18–04)", fn: h => h >= 18 || h < 4}
   ];
   document.getElementById("todGrid").innerHTML = buckets.map(bk => {
     const arr = state.sessions.filter(x => bk.fn(x.hour) && x.sec >= 30);
@@ -2375,6 +2460,35 @@ function renderAll(){
   updateUndoBtn();
 }
 
+function toggleVlSkipRev(id, forcedVal){
+  const v = state.vls.find(x => x.id === id);
+  if(!v) return;
+  const next = (typeof forcedVal === "boolean") ? forcedVal : !v.skipRev;
+  if(next === !!v.skipRev) return;
+  pushUndo((next ? "Nur ZF aktiviert: " : "Nur ZF entfernt: ") + v.id);
+  const rawG = vlRawRev(v);
+  v.skipRev = next;
+  saveState();
+  renderAll();
+  if(next){
+    showToast("📄 " + v.t + " → Nur Zusammenfassung" + (rawG > 0 ? " (−" + rawG + " Grün aus Totalmenge)" : " (0 Grün)"), true);
+  } else {
+    showToast("🔁 " + v.t + " → wieder normal repetieren" + (rawG > 0 ? " (+" + rawG + " Grün)" : ""), true);
+  }
+}
+
+function saveVlNote(id, text){
+  const v = state.vls.find(x => x.id === id);
+  if(!v) return;
+  const clean = String(text || "").trim();
+  pushUndo("VL-Notiz " + v.id);
+  v.uNote = clean;
+  openNoteVls.delete(id);
+  saveState();
+  renderVLList();
+  showToast(clean ? ("📝 Notiz gespeichert: " + clean) : "🗑️ Notiz entfernt", true);
+}
+
 function cycleVLStatus(id, fromAxo){
   const v = state.vls.find(x => x.id === id);
   if(!v) return;
@@ -2396,15 +2510,22 @@ function cycleVLStatus(id, fromAxo){
     triggerCelebrate(v.b, cards);
     showToast("⚔️ " + v.t + " → Gelernt (-" + cards + " Blau, +" + xpGain + " XP)", true);
   } else if(prev === "learned" && next === "done"){
-    const revCards = prevDueG || (Number(v.k) || 0);
-    if(today && revCards > 0) today.g = (Number(today.g)||0) + revCards;
-    v.revLogged = (Number(v.revLogged)||0) + revCards;
-    const xpGain = Math.max(10, Math.round(revCards * 1.2));
-    const coinGain = Math.max(5, Math.round(revCards * 0.5));
-    state.axo.xp += xpGain;
-    state.axo.coins += coinGain;
-    state.axo.speech = "✅ Repetiert! " + revCards + " grüne Karten sitzen (+" + xpGain + " XP)!";
-    showToast("✓ " + v.t + " → Repetiert (-" + revCards + " Grün-Rest, +" + xpGain + " XP)", true);
+    if(v.skipRev){
+      state.axo.xp += 10;
+      state.axo.coins += 5;
+      state.axo.speech = "📄 Zusammenfassung abgehakt! (+10 XP)";
+      showToast("✓ " + v.t + " → Erledigt (Nur ZF · 0 Grün, +10 XP)", true);
+    } else {
+      const revCards = prevDueG || (Number(v.k) || 0);
+      if(today && revCards > 0) today.g = (Number(today.g)||0) + revCards;
+      v.revLogged = (Number(v.revLogged)||0) + revCards;
+      const xpGain = Math.max(10, Math.round(revCards * 1.2));
+      const coinGain = Math.max(5, Math.round(revCards * 0.5));
+      state.axo.xp += xpGain;
+      state.axo.coins += coinGain;
+      state.axo.speech = "✅ Repetiert! " + revCards + " grüne Karten sitzen (+" + xpGain + " XP)!";
+      showToast("✓ " + v.t + " → Repetiert (-" + revCards + " Grün-Rest, +" + xpGain + " XP)", true);
+    }
   } else if(prev !== "open" && next === "open"){
     if(today) today.b = Math.max(0, (Number(today.b)||0) - cards);
     if(prev === "done" && (Number(v.revLogged)||0) > 0){
@@ -2716,6 +2837,58 @@ document.addEventListener("click", function(e){
   const vlCyc = e.target.closest("[data-vl-cycle]");
   if(vlCyc){ cycleVLStatus(vlCyc.dataset.vlCycle, false); return; }
 
+  const skipBtnEl = e.target.closest("[data-vl-skiprev]");
+  if(skipBtnEl){
+    toggleVlSkipRev(skipBtnEl.dataset.vlSkiprev);
+    return;
+  }
+
+  const noteTogEl = e.target.closest("[data-vl-note-toggle]");
+  if(noteTogEl){
+    const id = noteTogEl.dataset.vlNoteToggle;
+    if(openNoteVls.has(id)) openNoteVls.delete(id);
+    else openNoteVls.add(id);
+    renderVLList();
+    if(openNoteVls.has(id)){
+      const safeKey = "vl_" + id.replace(/[^a-zA-Z0-9]/g, "_");
+      const inp = document.getElementById("vlnote_in_" + safeKey);
+      if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+    return;
+  }
+
+  const noteSaveEl = e.target.closest("[data-vl-note-save]");
+  if(noteSaveEl){
+    const id = noteSaveEl.dataset.vlNoteSave;
+    const safeKey = "vl_" + id.replace(/[^a-zA-Z0-9]/g, "_");
+    const inp = document.getElementById("vlnote_in_" + safeKey);
+    saveVlNote(id, inp ? inp.value : "");
+    return;
+  }
+
+  const noteClrEl = e.target.closest("[data-vl-note-clear]");
+  if(noteClrEl){
+    saveVlNote(noteClrEl.dataset.vlNoteClear, "");
+    return;
+  }
+
+  const notePreEl = e.target.closest("[data-vl-note-preset]");
+  if(notePreEl){
+    const [id, txt] = notePreEl.dataset.vlNotePreset.split("::");
+    const v = state.vls.find(x => x.id === id);
+    if(v){
+      pushUndo("Notiz & Nur ZF: " + v.id);
+      v.uNote = txt;
+      const savedBefore = v.skipRev ? 0 : vlRawRev(v);
+      v.skipRev = true;
+      openNoteVls.delete(id);
+      saveState();
+      renderAll();
+      showToast("📄 " + v.t + " → «" + txt + "»" + (savedBefore > 0 ? " (−" + savedBefore + " Grün)" : ""), true);
+    }
+    return;
+  }
+
   const axoVl = e.target.closest("[data-axo-vl]");
   if(axoVl){ cycleVLStatus(axoVl.dataset.axoVl, true); return; }
 
@@ -2775,6 +2948,8 @@ document.addEventListener("change", function(e){
     pushUndo("Grün-Karten eingetragen");
     state.days[Number(e.target.dataset.dayG)].g = Math.max(0, parseInt(e.target.value, 10) || 0);
     saveState(); renderKPIs(); renderSchedule(); renderStats();
+  } else if(e.target.dataset.vlSkiprevChk !== undefined){
+    toggleVlSkipRev(e.target.dataset.vlSkiprevChk, !!e.target.checked);
   } else if(e.target.dataset.vlK !== undefined){
     const v = state.vls.find(x => x.id === e.target.dataset.vlK);
     if(v){
@@ -3017,6 +3192,34 @@ document.getElementById("gistPullBtn").addEventListener("click", () => {
   });
   gistPull();
 });
+
+document.addEventListener("keydown", function(e){
+  if(e.target && e.target.dataset && e.target.dataset.vlNoteInput !== undefined){
+    if(e.key === "Enter"){
+      e.preventDefault();
+      saveVlNote(e.target.dataset.vlNoteInput, e.target.value);
+    } else if(e.key === "Escape"){
+      openNoteVls.delete(e.target.dataset.vlNoteInput);
+      renderVLList();
+    }
+  }
+});
+
+let lastRenderedStudyDay = getTodayStr();
+let lastLateNightFlag = isLateNightSession();
+function checkDayRollover(){
+  const curDay = getTodayStr();
+  const curNight = isLateNightSession();
+  if(curDay !== lastRenderedStudyDay || curNight !== lastLateNightFlag){
+    const switchedDay = curDay !== lastRenderedStudyDay;
+    lastRenderedStudyDay = curDay;
+    lastLateNightFlag = curNight;
+    renderAll();
+    if(switchedDay) showToast("🌅 04:00 Uhr · Neuer Lerntag gestartet!", false);
+  }
+}
+setInterval(checkDayRollover, 60000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) checkDayRollover(); });
 
 renderPomo();
 ensureVlTimerTick();
