@@ -325,6 +325,131 @@ input[type=number]{-moz-appearance:textfield}
 .hardrep-btn.on{border-color:var(--red);background:var(--red);color:#fff}
 .vl-row.is-hardrep:not(.st-done){border-color:rgba(220,38,38,.45);box-shadow:inset 0 0 0 1px rgba(220,38,38,.12)}
 .st-btn.halfdone{background:var(--amber-soft);color:var(--amber);border-color:rgba(217,119,6,.45)}
+/* === v9.13 STICKY / SIDEBAR VL-KONTROLLLEISTE === */
+:root{--vl-sticky-top:12px}
+.vl-shell{display:grid;gap:14px;align-items:start}
+.vl-shell.layout-left{grid-template-columns:292px minmax(0,1fr)}
+.vl-shell.layout-right{grid-template-columns:minmax(0,1fr) 292px}
+.vl-shell.layout-right .vl-ctrl-panel{order:2}
+.vl-shell.layout-right .vl-main-col{order:1}
+.vl-shell.layout-top{grid-template-columns:1fr}
+.vl-shell.layout-left.is-collapsed{grid-template-columns:48px minmax(0,1fr)}
+.vl-shell.layout-right.is-collapsed{grid-template-columns:minmax(0,1fr) 48px}
+
+.vl-ctrl-panel{
+  position:sticky;
+  top:var(--vl-sticky-top,12px);
+  z-index:40;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:13px 14px;
+  box-shadow:var(--shadow);
+  transition:top .18s ease,padding .18s ease;
+}
+.vl-shell.layout-left .vl-ctrl-panel,
+.vl-shell.layout-right .vl-ctrl-panel{
+  max-height:calc(100vh - var(--vl-sticky-top,12px) - 16px);
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+.vl-shell.layout-top .vl-ctrl-panel{
+  padding:11px 14px;
+  box-shadow:0 6px 18px rgba(15,23,42,.08);
+  backdrop-filter:blur(8px);
+}
+[data-theme="dark"] .vl-shell.layout-top .vl-ctrl-panel{
+  box-shadow:0 8px 22px rgba(0,0,0,.42);
+}
+
+.vl-ctrl-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.vl-ctrl-title{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.vl-ctrl-head-btns{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.vl-lay-grp{display:inline-flex;gap:2px;background:var(--surface2);padding:2px;border-radius:8px;border:1px solid var(--border)}
+.vl-lay-btn{
+  border:none;background:transparent;padding:3px 6px;border-radius:6px;
+  font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.1;transition:all .14s;
+}
+.vl-lay-btn:hover{color:var(--primary)}
+.vl-lay-btn.active{background:var(--primary);color:#fff}
+.vl-ico-btn{
+  border:1px solid var(--border2);background:var(--surface2);color:var(--muted);
+  border-radius:7px;padding:3px 7px;font-size:11.5px;font-weight:800;line-height:1.2;transition:all .14s;
+}
+.vl-ico-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+.vl-ctrl-body{display:flex;flex-direction:column;gap:9px}
+.vl-shell.layout-top .vl-ctrl-head{margin-bottom:8px;padding-bottom:6px}
+.vl-shell.layout-top .vl-ctrl-body{gap:8px}
+.vl-ctrl-fields{display:flex;flex-direction:column;gap:8px}
+.vl-shell.layout-top .vl-ctrl-fields{flex-direction:row;flex-wrap:wrap;align-items:center}
+.vl-ctrl-fields .sel-in{width:100%}
+.vl-shell.layout-top .vl-ctrl-fields .sel-in{width:auto;flex:1;min-width:170px}
+.vl-search-wrap{position:relative;display:flex;align-items:center;width:100%}
+.vl-shell.layout-top .vl-search-wrap{flex:2;min-width:220px}
+.vl-search-wrap .search-in{width:100%;min-width:0;padding-right:30px}
+.vl-search-clear{
+  position:absolute;right:6px;border:none;background:transparent;color:var(--muted);
+  font-size:13px;font-weight:800;padding:2px 5px;border-radius:6px;display:none;
+}
+.vl-search-clear.show{display:inline-flex}
+.vl-search-clear:hover{background:var(--surface2);color:var(--text)}
+
+.vl-ctrl-lbl{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px;display:block}
+.vl-shell.layout-top .vl-ctrl-lbl{display:none}
+.vl-field-grp{display:flex;flex-direction:column}
+.vl-shell.layout-top .vl-field-grp{flex:1;min-width:170px}
+
+.vl-qchips{display:flex;flex-wrap:wrap;gap:5px}
+.vl-qchip{
+  padding:4px 8px;border-radius:999px;border:1px solid var(--border2);
+  background:var(--surface2);font-size:11px;font-weight:700;color:var(--muted);
+  transition:all .14s;white-space:nowrap;
+}
+.vl-qchip:hover{border-color:var(--primary);color:var(--primary)}
+.vl-qchip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+.vl-sum-box{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--border)}
+.vl-sum-box .pill{font-size:11px;padding:3px 8px}
+.vl-ctrl-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px dashed var(--border)}
+
+.vl-shell.layout-top.is-compact .vl-qchips,
+.vl-shell.layout-top.is-compact .vl-sum-box,
+.vl-shell.layout-top.is-compact .vl-ctrl-foot{display:none}
+
+/* Collapsed sidebar state */
+.vl-shell.is-collapsed:not(.layout-top) .vl-ctrl-panel{padding:10px 6px;overflow:visible}
+.vl-shell.is-collapsed:not(.layout-top) .vl-ctrl-head{flex-direction:column;border-bottom:none;margin-bottom:0;padding-bottom:0;gap:8px}
+.vl-shell.is-collapsed:not(.layout-top) .vl-ctrl-title-txt,
+.vl-shell.is-collapsed:not(.layout-top) .vl-lay-grp,
+.vl-shell.is-collapsed:not(.layout-top) .vl-ctrl-body{display:none}
+.vl-collapsed-rail{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
+.vl-shell.is-collapsed:not(.layout-top) .vl-collapsed-rail{display:flex}
+.vl-rail-badge{font-size:10px;font-weight:800;color:var(--primary);background:var(--primary-soft);padding:2px 5px;border-radius:6px;text-align:center}
+
+.vl-main-card{margin-bottom:0}
+.vl-main-head{margin-bottom:8px}
+
+@media(max-width:1020px){
+  .vl-shell.layout-left,
+  .vl-shell.layout-right,
+  .vl-shell.layout-left.is-collapsed,
+  .vl-shell.layout-right.is-collapsed{grid-template-columns:1fr}
+  .vl-shell.layout-right .vl-ctrl-panel{order:0}
+  .vl-shell.layout-right .vl-main-col{order:1}
+  .vl-shell.layout-left .vl-ctrl-panel,
+  .vl-shell.layout-right .vl-ctrl-panel{max-height:none;overflow:visible;padding:11px 14px}
+  .vl-shell.is-collapsed:not(.layout-top) .vl-ctrl-body{display:flex}
+  .vl-shell.is-collapsed:not(.layout-top) .vl-ctrl-title-txt,
+  .vl-shell.is-collapsed:not(.layout-top) .vl-lay-grp{display:inline-flex}
+  .vl-shell.is-collapsed:not(.layout-top) .vl-ctrl-head{flex-direction:row;border-bottom:1px solid var(--border);margin-bottom:8px;padding-bottom:6px}
+  .vl-shell.is-collapsed:not(.layout-top) .vl-collapsed-rail{display:none}
+  #vlCollapseBtn{display:none}
+}
+
 
 
 
@@ -359,7 +484,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="brand-ico">🩺</div>
       <div>
         <h1>Masterprüfung 9. Sem. · Lernplan, VL-Timer &amp; Dr. Axo</h1>
-        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 inkl. Quellen, Links &amp; MC≠Anki-Check) · Tageswechsel 04:00 Uhr (wie Anki) · Quiz-Daten v10 · v9.12</p>
+        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 inkl. Quellen, Links &amp; MC≠Anki-Check) · Tageswechsel 04:00 Uhr (wie Anki) · Quiz-Daten v10 · v9.13</p>
       </div>
     </div>
     <div class="top-actions">
@@ -461,53 +586,112 @@ input[type=number]{-moz-appearance:textfield}
 
   <!-- TAB 2: VL-LISTE -->
   <section class="panel" id="tab-vls">
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">Vorlesungsliste 9. Semester (209 VLs · zentrale Steuerung für neue Karten)</div>
-          <p style="font-size:12.5px;color:var(--muted)">Hake neue VLs ab, starte <strong>⏱️ Lernen / ⏱️ Rep.</strong>, markiere schwierige VLs mit <strong>🔁 2× Rep.</strong> (plant automatisch eine 2. Repetition ein) oder simple VLs mit <strong>📄 Nur ZF</strong> (0 Grün) und ergänze per <strong>📝</strong> eigene Notizen.</p>
+    <div class="vl-shell layout-left" id="vlShell">
+      <!-- DAUERHAFT SICHTBARE VL-KONTROLLLEISTE (SIDEBAR / STICKY TOP) -->
+      <aside class="vl-ctrl-panel" id="vlCtrlPanel" aria-label="VL-Kontrollleiste">
+        <div class="vl-ctrl-head">
+          <div class="vl-ctrl-title" title="VL-Kontrollleiste bleibt beim Scrollen immer sichtbar">
+            <span>🎛️</span><span class="vl-ctrl-title-txt">VL-Steuerung</span>
+          </div>
+          <div class="vl-ctrl-head-btns">
+            <div class="vl-lay-grp" title="Position der Kontrollleiste wechseln">
+              <button type="button" class="vl-lay-btn active" data-vl-layout="left" title="Seitenleiste links (Sticky)">◧</button>
+              <button type="button" class="vl-lay-btn" data-vl-layout="top" title="Leiste oben (Sticky)">⬒</button>
+              <button type="button" class="vl-lay-btn" data-vl-layout="right" title="Seitenleiste rechts (Sticky)">◨</button>
+            </div>
+            <button type="button" class="vl-ico-btn" id="vlCollapseBtn" title="Seitenleiste ein-/ausklappen">◀</button>
+            <button type="button" class="vl-ico-btn" id="vlCompactBtn" style="display:none" title="Obere Leiste kompakt ein-/ausklappen">▴</button>
+          </div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <span class="pill pill-blue">✓ Blau live aus VL-Liste</span>
-          <span class="pill pill-green">✓ Grün = Gesamtzahl (1× alles) zum Abarbeiten</span>
+
+        <div class="vl-collapsed-rail">
+          <span class="vl-rail-badge" id="vlRailCount">209</span>
+          <button type="button" class="vl-ico-btn" id="vlRailTopBtn" title="Nach oben scrollen">↑</button>
+        </div>
+
+        <div class="vl-ctrl-body">
+          <div class="vl-ctrl-fields">
+            <div class="vl-search-wrap">
+              <input class="search-in" id="vlSearch" placeholder="Suche VL, Code, Stichwort (TART, BAG, PSP)...">
+              <button type="button" class="vl-search-clear" id="vlSearchClear" title="Suche leeren">✕</button>
+            </div>
+
+            <div class="vl-field-grp">
+              <label class="vl-ctrl-lbl" for="vlBlockFilter">Themenblock</label>
+              <select class="sel-in" id="vlBlockFilter">
+                <option value="all">Alle Blöcke (209)</option>
+                <option value="neuro">🧠 Nervensystem &amp; Sinne (70)</option>
+                <option value="per">⚖️ Psyche, Ethik &amp; Recht (77)</option>
+                <option value="repro">🤰 Reproduktion (55)</option>
+                <option value="ph">🌍 Public Health (7)</option>
+              </select>
+            </div>
+
+            <div class="vl-field-grp">
+              <label class="vl-ctrl-lbl" for="vlStatusFilter">Status &amp; Fokus</label>
+              <select class="sel-in" id="vlStatusFilter">
+                <option value="all">Alle Status</option>
+                <option value="open">○ Nur Offen (Blau)</option>
+                <option value="learned">● Gelernt (Grün fällig)</option>
+                <option value="done">✓ Repetiert (0 fällig)</option>
+                <option value="hardrep">🔁 Schwierig / 2× Rep. (alle markierten)</option>
+                <option value="hardrep_open">🔥 Schwierig: 2. Rep. noch offen</option>
+                <option value="skiprev">📄 Nur Zusammenfassung (0 Grün)</option>
+                <option value="hasnote">📝 Mit eigener Notiz</option>
+                <option value="noterg">⏳ Noch nicht ergänzt (Sheet)</option>
+                <option value="hasap">📋 Alle VLs mit Altfragen (157 VLs · 323 Fragen)</option>
+                <option value="hasdiff">⚠️ VLs mit MC ≠ Anki Hinweis (32)</option>
+                <option value="hasnonanki">📘🌐 VLs mit Zsmf.-/Web-Quellen (35)</option>
+                <option value="ap">🔥 Altfragen-Hotspots (≥3 Treffer · 89)</option>
+                <option value="drive">🔄 Drive-Update prüfen (Sheet &gt; Anki)</option>
+              </select>
+            </div>
+
+            <div class="vl-field-grp">
+              <label class="vl-ctrl-lbl" for="vlSortMode">Sortierung</label>
+              <select class="sel-in" id="vlSortMode">
+                <option value="default">Sort: Standard (nach Block)</option>
+                <option value="roi">🔥 Notbremse: High-Yield-ROI</option>
+                <option value="short">⚡ Kürzeste VLs zuerst</option>
+                <option value="apdesc">🎯 Meiste Altfragen zuerst</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="vl-qchips" id="vlQuickChips" aria-label="Schnellfilter">
+            <button type="button" class="vl-qchip active" data-vl-qchip="all">Alle</button>
+            <button type="button" class="vl-qchip" data-vl-qchip="open">○ Offen</button>
+            <button type="button" class="vl-qchip" data-vl-qchip="learned">● Gelernt</button>
+            <button type="button" class="vl-qchip" data-vl-qchip="hardrep_open">🔁 2. Rep.</button>
+            <button type="button" class="vl-qchip" data-vl-qchip="ap">🔥 ≥3 AP</button>
+            <button type="button" class="vl-qchip" data-vl-qchip="hasdiff">⚠️ MC≠Anki</button>
+          </div>
+
+          <div id="vlSummaryStrip" class="vl-sum-box"></div>
+
+          <div class="vl-ctrl-foot">
+            <button type="button" class="btn btn-sm" id="vlResetFiltersBtn" style="display:none">↺ Filter zurücksetzen</button>
+            <button type="button" class="btn btn-sm" id="vlScrollTopBtn" style="margin-left:auto" title="Zum Anfang der VL-Liste scrollen">↑ Nach oben</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- HAUPTSPALTE: VL-LISTE -->
+      <div class="vl-main-col">
+        <div class="card vl-main-card">
+          <div class="card-head vl-main-head">
+            <div>
+              <div class="card-title">Vorlesungsliste 9. Semester (209 VLs · zentrale Steuerung für neue Karten)</div>
+              <p style="font-size:12.5px;color:var(--muted)">Hake neue VLs ab, starte <strong>⏱️ Lernen / ⏱️ Rep.</strong>, markiere schwierige VLs mit <strong>🔁 2× Rep.</strong> (plant automatisch eine 2. Repetition ein) oder simple VLs mit <strong>📄 Nur ZF</strong> (0 Grün) und ergänze per <strong>📝</strong> eigene Notizen.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <span class="pill pill-blue">✓ Blau live aus VL-Liste</span>
+              <span class="pill pill-green">✓ Grün = Gesamtzahl (1× alles) zum Abarbeiten</span>
+            </div>
+          </div>
+          <div id="vlListContainer"></div>
         </div>
       </div>
-
-      <div class="toolbar">
-        <input class="search-in" id="vlSearch" placeholder="Suche nach VL, Code (z. B. 0.31.6) oder Altfragen-Stichwort (z. B. TART, BAG, PSP)...">
-        <select class="sel-in" id="vlBlockFilter">
-          <option value="all">Alle Blöcke (209)</option>
-          <option value="neuro">🧠 Nervensystem &amp; Sinne (70)</option>
-          <option value="per">⚖️ Psyche, Ethik &amp; Recht (77)</option>
-          <option value="repro">🤰 Reproduktion (55)</option>
-          <option value="ph">🌍 Public Health (7)</option>
-        </select>
-        <select class="sel-in" id="vlStatusFilter">
-          <option value="all">Alle Status</option>
-          <option value="open">○ Nur Offen (Blau)</option>
-          <option value="learned">● Gelernt (Grün fällig)</option>
-          <option value="done">✓ Repetiert (0 fällig)</option>
-          <option value="hardrep">🔁 Schwierig / 2× Rep. (alle markierten)</option>
-          <option value="hardrep_open">🔥 Schwierig: 2. Rep. noch offen</option>
-          <option value="skiprev">📄 Nur Zusammenfassung (0 Grün)</option>
-          <option value="hasnote">📝 Mit eigener Notiz</option>
-          <option value="noterg">⏳ Noch nicht ergänzt (Sheet)</option>
-          <option value="hasap">📋 Alle VLs mit Altfragen (157 VLs · 323 Fragen)</option>
-          <option value="hasdiff">⚠️ VLs mit MC ≠ Anki Hinweis (32)</option>
-          <option value="hasnonanki">📘🌐 VLs mit Zsmf.-/Web-Quellen (35)</option>
-          <option value="ap">🔥 Altfragen-Hotspots (≥3 Treffer · 89)</option>
-          <option value="drive">🔄 Drive-Update prüfen (Sheet &gt; Anki)</option>
-        </select>
-        <select class="sel-in" id="vlSortMode">
-          <option value="default">Sort: Standard (nach Block)</option>
-          <option value="roi">🔥 Notbremse: High-Yield-ROI</option>
-          <option value="short">⚡ Kürzeste VLs zuerst</option>
-          <option value="apdesc">🎯 Meiste Altfragen zuerst</option>
-        </select>
-      </div>
-
-      <div id="vlSummaryStrip" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
-      <div id="vlListContainer"></div>
     </div>
   </section>
 
@@ -803,6 +987,7 @@ input[type=number]{-moz-appearance:textfield}
 const STORAGE_KEY = "master9sem_allinone_v9_20261222";
 const PREV_KEYS = ["master9sem_allinone_v8_20261222", "master9sem_allinone_v7_20261222", "master9sem_allinone_v6_20261222", "master9sem_allinone_v5_20261222"];
 const THEME_KEY = "master9sem_theme_v7";
+const VL_LAYOUT_KEY = "master9sem_vl_layout_v1";
 const GIST_CFG_KEY = "master9sem_gist_cfg_v6";
 const BASE_DOC_TITLE = document.title;
 
@@ -1631,6 +1816,7 @@ function renderVlTimerBar(){
   const t = state.activeTimer;
   if(!t){
     bar.classList.remove("active","mode-green","mode-extra");
+    updateStickyOffset();
     return;
   }
   bar.classList.add("active");
@@ -1653,6 +1839,7 @@ function renderVlTimerBar(){
     ? ("Hochrechnung bei " + t.cards + " Karten: ~" + fmtNum(liveKph) + " K/h (" + (sec / Math.max(1, t.cards)).toFixed(1) + " s/Karte)")
     : "Läuft... Tempo erscheint nach 15 Sekunden";
 
+  updateStickyOffset();
   if(!vlPinged45 && sec >= 45 * 60 && !t.paused){
     vlPinged45 = true;
     sendAlert("⏱️ 45 Min VL-Sprint!", "Starke Fokusphase an «" + t.vlTitle + "». Kurz strecken oder direkt fertig machen!");
@@ -2185,6 +2372,16 @@ function renderVLList(){
     ${sumSkipCnt ? `<span class="pill pill-amber">📄 Nur ZF: ${sumSkipCnt} VLs (−${fmtNum(sumSkipSaved)} Grün)</span>` : ""}
     <span class="pill pill-purple">Gesamt-Karten (K): ${fmtNum(sumK)}</span>
   `;
+  const railCntEl = document.getElementById("vlRailCount");
+  if(railCntEl) railCntEl.textContent = filtered.length;
+  const clrBtn = document.getElementById("vlSearchClear");
+  if(clrBtn) clrBtn.classList.toggle("show", !!q);
+  const hasAnyFilter = !!(q || blk !== "all" || stF !== "all" || sortMode !== "default");
+  const rstBtn = document.getElementById("vlResetFiltersBtn");
+  if(rstBtn) rstBtn.style.display = hasAnyFilter ? "inline-flex" : "none";
+  document.querySelectorAll("[data-vl-qchip]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.vlQchip === stF);
+  });
 
   function renderRow(v){
     const isHalfRep = !!(v.hardRep && v.st === "learned" && (Number(v.repDone) || 0) >= 1);
@@ -3355,6 +3552,105 @@ document.getElementById("themeBtn").addEventListener("click", () => {
   applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 });
 applyTheme((() => { try{ return localStorage.getItem(THEME_KEY) || "light"; }catch(e){ return "light"; } })());
+// VL Control Panel Layout (Links / Oben Sticky / Rechts + Einklappen + Timer-Offset)
+function loadVlLayoutCfg(){
+  try{
+    const raw = localStorage.getItem(VL_LAYOUT_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      return {
+        mode: (o.mode === "top" || o.mode === "right" || o.mode === "left") ? o.mode : "left",
+        collapsed: !!o.collapsed,
+        compactTop: !!o.compactTop
+      };
+    }
+  }catch(e){}
+  return {mode:"left", collapsed:false, compactTop:false};
+}
+let vlLayoutCfg = loadVlLayoutCfg();
+function saveVlLayoutCfg(){
+  try{ localStorage.setItem(VL_LAYOUT_KEY, JSON.stringify(vlLayoutCfg)); }catch(e){}
+}
+function updateStickyOffset(){
+  const bar = document.getElementById("vlTimerBar");
+  const active = bar && bar.classList.contains("active");
+  const topPx = active ? (Math.ceil(bar.getBoundingClientRect().height) + 18) : 12;
+  document.documentElement.style.setProperty("--vl-sticky-top", topPx + "px");
+}
+function applyVlLayout(){
+  const shell = document.getElementById("vlShell");
+  if(!shell) return;
+  shell.classList.remove("layout-left","layout-top","layout-right","is-collapsed","is-compact");
+  shell.classList.add("layout-" + vlLayoutCfg.mode);
+  if(vlLayoutCfg.mode !== "top" && vlLayoutCfg.collapsed) shell.classList.add("is-collapsed");
+  if(vlLayoutCfg.mode === "top" && vlLayoutCfg.compactTop) shell.classList.add("is-compact");
+
+  document.querySelectorAll("[data-vl-layout]").forEach(b => {
+    b.classList.toggle("active", b.dataset.vlLayout === vlLayoutCfg.mode);
+  });
+  const colBtn = document.getElementById("vlCollapseBtn");
+  const cmpBtn = document.getElementById("vlCompactBtn");
+  if(colBtn){
+    colBtn.style.display = vlLayoutCfg.mode === "top" ? "none" : "inline-flex";
+    if(vlLayoutCfg.mode === "left") colBtn.textContent = vlLayoutCfg.collapsed ? "▶" : "◀";
+    else if(vlLayoutCfg.mode === "right") colBtn.textContent = vlLayoutCfg.collapsed ? "◀" : "▶";
+    colBtn.title = vlLayoutCfg.collapsed ? "Seitenleiste ausklappen" : "Seitenleiste einklappen";
+  }
+  if(cmpBtn){
+    cmpBtn.style.display = vlLayoutCfg.mode === "top" ? "inline-flex" : "none";
+    cmpBtn.textContent = vlLayoutCfg.compactTop ? "▾" : "▴";
+    cmpBtn.title = vlLayoutCfg.compactTop ? "Details & Chips einblenden" : "Leiste kompakt anzeigen";
+  }
+  updateStickyOffset();
+}
+document.querySelectorAll("[data-vl-layout]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    vlLayoutCfg.mode = btn.dataset.vlLayout;
+    if(vlLayoutCfg.mode === "top") vlLayoutCfg.collapsed = false;
+    saveVlLayoutCfg();
+    applyVlLayout();
+  });
+});
+document.getElementById("vlCollapseBtn").addEventListener("click", () => {
+  vlLayoutCfg.collapsed = !vlLayoutCfg.collapsed;
+  saveVlLayoutCfg();
+  applyVlLayout();
+});
+document.getElementById("vlCompactBtn").addEventListener("click", () => {
+  vlLayoutCfg.compactTop = !vlLayoutCfg.compactTop;
+  saveVlLayoutCfg();
+  applyVlLayout();
+});
+document.getElementById("vlSearchClear").addEventListener("click", () => {
+  const inp = document.getElementById("vlSearch");
+  inp.value = "";
+  inp.focus();
+  renderVLList();
+});
+document.querySelectorAll("[data-vl-qchip]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const sel = document.getElementById("vlStatusFilter");
+    sel.value = btn.dataset.vlQchip;
+    renderVLList();
+  });
+});
+document.getElementById("vlResetFiltersBtn").addEventListener("click", () => {
+  document.getElementById("vlSearch").value = "";
+  document.getElementById("vlBlockFilter").value = "all";
+  document.getElementById("vlStatusFilter").value = "all";
+  document.getElementById("vlSortMode").value = "default";
+  renderVLList();
+});
+function scrollToVlListTop(){
+  const tab = document.getElementById("tab-vls");
+  if(tab) tab.scrollIntoView({behavior:"smooth", block:"start"});
+  else window.scrollTo({top:0, behavior:"smooth"});
+}
+document.getElementById("vlScrollTopBtn").addEventListener("click", scrollToVlListTop);
+document.getElementById("vlRailTopBtn").addEventListener("click", scrollToVlListTop);
+window.addEventListener("resize", updateStickyOffset);
+applyVlLayout();
+
 
 // Modal & Gist events
 document.getElementById("backupBtn").addEventListener("click", () => openModal("backup"));
