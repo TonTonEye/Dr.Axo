@@ -319,6 +319,13 @@ input[type=number]{-moz-appearance:textfield}
 .ap-src-link{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none;background:var(--surface);color:var(--primary);border:1px solid var(--border2);transition:all .14s}
 .ap-src-link:hover{border-color:var(--primary);background:var(--primary);color:#fff}
 .pharma-vl-focus{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+/* === v9.12 SCHWIERIGE VL / 2x REPETIEREN === */
+.hardrep-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.hardrep-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-soft)}
+.hardrep-btn.on{border-color:var(--red);background:var(--red);color:#fff}
+.vl-row.is-hardrep:not(.st-done){border-color:rgba(220,38,38,.45);box-shadow:inset 0 0 0 1px rgba(220,38,38,.12)}
+.st-btn.halfdone{background:var(--amber-soft);color:var(--amber);border-color:rgba(217,119,6,.45)}
+
 
 
 
@@ -352,7 +359,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="brand-ico">🩺</div>
       <div>
         <h1>Masterprüfung 9. Sem. · Lernplan, VL-Timer &amp; Dr. Axo</h1>
-        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 inkl. Quellen, Links &amp; MC≠Anki-Check) · Tageswechsel 04:00 Uhr (wie Anki) · Quiz-Daten v10 · v9.11</p>
+        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 inkl. Quellen, Links &amp; MC≠Anki-Check) · Tageswechsel 04:00 Uhr (wie Anki) · Quiz-Daten v10 · v9.12</p>
       </div>
     </div>
     <div class="top-actions">
@@ -458,7 +465,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="card-head">
         <div>
           <div class="card-title">Vorlesungsliste 9. Semester (209 VLs · zentrale Steuerung für neue Karten)</div>
-          <p style="font-size:12.5px;color:var(--muted)">Hake neue VLs ab, starte <strong>⏱️ Lernen / ⏱️ Rep.</strong> oder markiere simple VLs mit <strong>📄 Nur ZF</strong> (deren grüne Reviews zählen dann nicht zur Totalmenge) und ergänze per <strong>📝</strong> eigene Notizen.</p>
+          <p style="font-size:12.5px;color:var(--muted)">Hake neue VLs ab, starte <strong>⏱️ Lernen / ⏱️ Rep.</strong>, markiere schwierige VLs mit <strong>🔁 2× Rep.</strong> (plant automatisch eine 2. Repetition ein) oder simple VLs mit <strong>📄 Nur ZF</strong> (0 Grün) und ergänze per <strong>📝</strong> eigene Notizen.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <span class="pill pill-blue">✓ Blau live aus VL-Liste</span>
@@ -480,6 +487,8 @@ input[type=number]{-moz-appearance:textfield}
           <option value="open">○ Nur Offen (Blau)</option>
           <option value="learned">● Gelernt (Grün fällig)</option>
           <option value="done">✓ Repetiert (0 fällig)</option>
+          <option value="hardrep">🔁 Schwierig / 2× Rep. (alle markierten)</option>
+          <option value="hardrep_open">🔥 Schwierig: 2. Rep. noch offen</option>
           <option value="skiprev">📄 Nur Zusammenfassung (0 Grün)</option>
           <option value="hasnote">📝 Mit eigener Notiz</option>
           <option value="noterg">⏳ Noch nicht ergänzt (Sheet)</option>
@@ -1029,7 +1038,7 @@ const ANKI_FILTERS = [
 
 function defaultState(){
   return {
-    vls: DEFAULT_VLS.map(v => Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0, skipRev:false, uNote:""}, v)),
+    vls: DEFAULT_VLS.map(v => Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0, skipRev:false, hardRep:false, repDone:0, uNote:""}, v)),
     days: DEFAULT_DAYS.map(d => Object.assign({}, d)),
     planGruenTarget: 2451,
     autoPace: true,
@@ -1112,7 +1121,9 @@ function mergeState(parsed){
         revSec: old.revSec||0,
         revCount: old.revCount||0,
         revLogged: revL,
-        skipRev: !!old.skipRev,
+        skipRev: old.hardRep ? false : !!old.skipRev,
+        hardRep: !!old.hardRep,
+        repDone: (typeof old.repDone === "number") ? old.repDone : (keepSt === "done" ? 1 : 0),
         uNote: typeof old.uNote === "string" ? old.uNote : ""
       });
     });
@@ -1121,12 +1132,14 @@ function mergeState(parsed){
     merged.vls = parsed.vls.map(v => {
       const dv = defMap.get(v.id);
       const revL = (typeof v.revLogged === "number") ? v.revLogged : (v.st === "done" ? (greenSessMap.get(v.id)||0) : 0);
-      return Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0, skipRev:false, uNote:""}, v, {
+      return Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0, skipRev:false, hardRep:false, repDone:0, uNote:""}, v, {
         t: dv ? dv.t : v.t,
         ap: dv ? dv.ap : v.ap,
         n: (dv && v.id === "0.30.3.0.0" && !v.n) ? dv.n : v.n,
         revLogged: revL,
-        skipRev: !!v.skipRev,
+        skipRev: v.hardRep ? false : !!v.skipRev,
+        hardRep: !!v.hardRep,
+        repDone: (typeof v.repDone === "number") ? v.repDone : (v.st === "done" ? 1 : 0),
         uNote: typeof v.uNote === "string" ? v.uNote : ""
       });
     });
@@ -1405,8 +1418,7 @@ function calcPace(){
 
 const DEFAULT_OPEN_IDS = new Set(DEFAULT_VLS.filter(x => x.st === "open").map(x => x.id));
 
-function vlRawRev(v){
-  if(v.st === "done") return 0;
+function vlOnePassRev(v){
   const k = Number(v.k) || 0;
   const ar = Number(v.ar) || 0;
   const an = Number(v.an) || 0;
@@ -1414,15 +1426,29 @@ function vlRawRev(v){
   return ar > 0 ? ar : k;
 }
 
-function vlDueRev(v){
+function vlRawRev(v){
+  if(v.st === "done") return 0;
+  return vlOnePassRev(v);
+}
+
+function vlRemainingReps(v){
   if(v.st === "done" || v.skipRev) return 0;
-  return vlRawRev(v);
+  if(v.hardRep){
+    const doneReps = v.st === "learned" ? Math.min(1, Number(v.repDone) || 0) : 0;
+    return Math.max(1, 2 - doneReps);
+  }
+  return 1;
+}
+
+function vlDueRev(v){
+  return vlRemainingReps(v) * vlOnePassRev(v);
 }
 
 function calcVlTotals(){
   let openNew = 0, dueRev = 0, totalK = 0, vlRevLogged = 0;
   let openCnt = 0, learnedCnt = 0, doneCnt = 0;
   let skipRevCnt = 0, skipRevSaved = 0;
+  let hardRepCnt = 0, hardRepOpenCnt = 0, hardRepExtra = 0;
   const blocks = {
     neuro:{name:"Neuro-Krake & Sinne", label:"Nervensystem & Sinne", weight:48, total:0, done:0, openNew:0, dueRev:0, vlTotal:0, vlDone:0},
     per:{name:"Psyche-Sphinx & Recht", label:"Psyche, Ethik & Recht", weight:48, total:0, done:0, openNew:0, dueRev:0, vlTotal:0, vlDone:0},
@@ -1435,10 +1461,18 @@ function calcVlTotals(){
     totalK += k;
     b.total += k;
     b.vlTotal += 1;
+    vlRevLogged += (Number(v.revLogged) || 0);
     const rev = vlDueRev(v);
     if(v.skipRev){
       skipRevCnt++;
       if(v.st !== "done") skipRevSaved += vlRawRev(v);
+    }
+    if(v.hardRep){
+      hardRepCnt++;
+      if(v.st !== "done"){
+        hardRepOpenCnt++;
+        hardRepExtra += vlOnePassRev(v);
+      }
     }
     if(v.st === "open"){
       openCnt++;
@@ -1458,10 +1492,9 @@ function calcVlTotals(){
       doneCnt++;
       b.done += k;
       b.vlDone += 1;
-      vlRevLogged += (Number(v.revLogged) || 0);
     }
   }
-  return {openNew, dueRev, totalK, openCnt, learnedCnt, doneCnt, vlRevLogged, skipRevCnt, skipRevSaved, blocks};
+  return {openNew, dueRev, totalK, openCnt, learnedCnt, doneCnt, vlRevLogged, skipRevCnt, skipRevSaved, hardRepCnt, hardRepOpenCnt, hardRepExtra, blocks};
 }
 
 function calcSchedule(){
@@ -1563,7 +1596,7 @@ function startVlTimer(vlId){
   let mode = "blue", cards = v.an > 0 ? v.an : (Number(v.k) || 15);
   if(v.st === "learned"){
     mode = "green";
-    cards = vlDueRev(v) || (Number(v.k) || 15);
+    cards = vlOnePassRev(v) || (Number(v.k) || 15);
   } else if(v.st === "done"){
     mode = "extra";
     cards = Number(v.k) || 15;
@@ -1606,8 +1639,9 @@ function renderVlTimerBar(){
 
   const sec = getTimerElapsedSec();
   document.getElementById("vlTimerClock").textContent = fmtClock(sec);
+  const tv = t.vlId ? state.vls.find(x => x.id === t.vlId) : null;
   const mLbl = t.mode === "blue" ? "🔵 VL-Timer · Neu lernen (Status war: Offen)" :
-               (t.mode === "green" ? "🟢 VL-Timer · Repetieren (Status war: Gelernt)" : "🟣 VL-Timer · Zusatz-Repetition");
+               (t.mode === "green" ? (tv && tv.hardRep ? ((Number(tv.repDone)||0) >= 1 ? "🟢 VL-Timer · 2. Repetition (Schwierig · 1/2 → 2/2)" : "🟢 VL-Timer · 1. Repetition (Schwierig · 0/2 → 1/2)") : "🟢 VL-Timer · Repetieren (Status war: Gelernt)") : "🟣 VL-Timer · Zusatz-Repetition");
   document.getElementById("vlTimerModeLbl").textContent = mLbl;
   document.getElementById("vlTimerTitle").textContent = (t.vlId ? (t.vlId + " · ") : "") + t.vlTitle;
   const cIn = document.getElementById("vlTimerCardsIn");
@@ -1666,8 +1700,14 @@ function finishVlTimer(){
         v.revSec = (v.revSec || 0) + sec;
         v.revCount = (v.revCount || 0) + 1;
         if(v.st === "learned"){
-          v.st = "done";
-          v.revLogged = (Number(v.revLogged)||0) + cards;
+          if(v.hardRep && (Number(v.repDone) || 0) < 1){
+            v.repDone = 1;
+            v.revLogged = (Number(v.revLogged)||0) + cards;
+          } else {
+            v.st = "done";
+            v.repDone = v.hardRep ? 2 : 1;
+            v.revLogged = (Number(v.revLogged)||0) + cards;
+          }
         } else if(v.st === "done"){
           v.revLogged = (Number(v.revLogged)||0) + cards;
         }
@@ -1971,7 +2011,7 @@ function renderKPIs(){
     <div class="kpi">
       <div class="kpi-lbl">Gesamt-Reviews (Grün · 1× alles)</div>
       <div class="kpi-val" style="color:var(--green)">${fmtNum(s.remGruen)} <span style="font-size:14px;font-weight:700">(${fmtHours(s.gruenHoursNeeded)})</span></div>
-      <div class="kpi-sub">~${fmtNum(s.gruenPerFull)}/Volltag · Tempo: ${fmtNum(pace.greenKph)} K/h${t.skipRevCnt ? ` · 📄 ${t.skipRevCnt}× Nur ZF (−${fmtNum(t.skipRevSaved)} K)` : " (inkl. neue VLs)"}</div>
+      <div class="kpi-sub">~${fmtNum(s.gruenPerFull)}/Volltag · Tempo: ${fmtNum(pace.greenKph)} K/h${(t.skipRevCnt || t.hardRepOpenCnt) ? `${t.hardRepOpenCnt ? ` · 🔁 ${t.hardRepOpenCnt}× 2. Rep. (+${fmtNum(t.hardRepExtra)} K)` : ""}${t.skipRevCnt ? ` · 📄 ${t.skipRevCnt}× Nur ZF (−${fmtNum(t.skipRevSaved)} K)` : ""}` : " (inkl. neue VLs)"}</div>
       <div class="bar"><div style="width:${pctGruen}%;background:var(--green)"></div></div>
     </div>
     <div class="kpi">
@@ -2061,7 +2101,7 @@ function renderSchedule(){
   const s = calcSchedule();
   document.getElementById("planBlauInfo").textContent = "Blau-Rest (VL-Liste): " + fmtNum(s.remBlau) + " (~" + fmtHours(s.blauHoursNeeded) + ")";
   const vlTotS = calcVlTotals();
-  document.getElementById("planGruenInfo").textContent = "Grün-Rest (gesamt): " + fmtNum(s.remGruen) + " (~" + fmtHours(s.gruenHoursNeeded) + ")" + (vlTotS.skipRevSaved ? " · −" + fmtNum(vlTotS.skipRevSaved) + " Nur ZF" : "");
+  document.getElementById("planGruenInfo").textContent = "Grün-Rest (gesamt): " + fmtNum(s.remGruen) + " (~" + fmtHours(s.gruenHoursNeeded) + ")" + (vlTotS.hardRepExtra ? " · +" + fmtNum(vlTotS.hardRepExtra) + " 2× Rep." : "") + (vlTotS.skipRevSaved ? " · −" + fmtNum(vlTotS.skipRevSaved) + " Nur ZF" : "");
   document.getElementById("planHoursInfo").textContent = "Ø Volltag: ~" + fmtHours(s.hoursPerFull);
   const todayIso = getTodayStr();
 
@@ -2108,6 +2148,8 @@ function renderVLList(){
     if(stF === "open" && v.st !== "open") return false;
     if(stF === "learned" && v.st !== "learned") return false;
     if(stF === "done" && v.st !== "done") return false;
+    if(stF === "hardrep" && !v.hardRep) return false;
+    if(stF === "hardrep_open" && !(v.hardRep && v.st !== "done")) return false;
     if(stF === "skiprev" && !v.skipRev) return false;
     if(stF === "hasnote" && !(v.uNote && v.uNote.trim())) return false;
     if(stF === "noterg" && v.e) return false;
@@ -2118,7 +2160,7 @@ function renderVLList(){
     if(stF === "drive" && !(v.n && (v.n.includes("Drive-Update") || v.n.includes("prüfen ob im Anki")))) return false;
     if(q){
       const apQText = AP_QUESTIONS[v.id] ? AP_QUESTIONS[v.id].map(x => x.y + " " + x.q + " " + (x.opts ? x.opts.join(" ") : "") + " " + x.a + " " + x.e + " " + (x.srcLabel || "") + (x.diff ? (" " + x.diff.title + " " + x.diff.mc + " " + x.diff.anki) : "")).join(" ") : "";
-      const hay = (v.id + " " + v.t + " " + v.s + " " + v.n + " " + (v.uNote || "") + " " + (v.skipRev ? "nur zusammenfassung zf simpel kein repetieren " : "") + (v.ap ? v.ap[3] : "") + " " + apQText).toLowerCase();
+      const hay = (v.id + " " + v.t + " " + v.s + " " + v.n + " " + (v.uNote || "") + " " + (v.skipRev ? "nur zusammenfassung zf simpel kein repetieren " : "") + (v.hardRep ? "schwierig 2x doppelt zweites mal repetieren " : "") + (v.ap ? v.ap[3] : "") + " " + apQText).toLowerCase();
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -2133,32 +2175,51 @@ function renderVLList(){
   const sumGreen = filtered.reduce((a,v) => a + vlDueRev(v), 0);
   const sumSkipCnt = filtered.filter(v => v.skipRev).length;
   const sumSkipSaved = filtered.filter(v => v.skipRev && v.st !== "done").reduce((a,v) => a + vlRawRev(v), 0);
+  const sumHardCnt = filtered.filter(v => v.hardRep).length;
+  const sumHardExtra = filtered.filter(v => v.hardRep && v.st !== "done").reduce((a,v) => a + vlOnePassRev(v), 0);
   document.getElementById("vlSummaryStrip").innerHTML = `
     <span class="pill pill-muted">Angezeigt: ${filtered.length} VLs</span>
     <span class="pill pill-blue">Offene Blau: ${fmtNum(sumOpen)} (~${fmtHours(sumOpen / pace.blueKph)})</span>
     <span class="pill pill-green">Zählende Grün: ${fmtNum(sumGreen)} (~${fmtHours(sumGreen / pace.greenKph)})</span>
+    ${sumHardCnt ? `<span class="pill pill-red">🔁 Schwierig (2× Rep.): ${sumHardCnt} VLs (+${fmtNum(sumHardExtra)} Grün)</span>` : ""}
     ${sumSkipCnt ? `<span class="pill pill-amber">📄 Nur ZF: ${sumSkipCnt} VLs (−${fmtNum(sumSkipSaved)} Grün)</span>` : ""}
     <span class="pill pill-purple">Gesamt-Karten (K): ${fmtNum(sumK)}</span>
   `;
 
   function renderRow(v){
-    const stLbl = v.st === "open" ? "○ Offen" : (v.st === "learned" ? "● Gelernt" : (v.skipRev ? "✓ Erledigt" : "✓ Repetiert"));
+    const isHalfRep = !!(v.hardRep && v.st === "learned" && (Number(v.repDone) || 0) >= 1);
+    const stLbl = v.st === "open" ? "○ Offen" :
+                  (v.st === "learned" ? (v.hardRep ? (isHalfRep ? "◐ 1/2 Rep." : "● Gelernt (0/2)") : "● Gelernt") :
+                  (v.skipRev ? "✓ Erledigt" : (v.hardRep ? "✓ 2× Rep." : "✓ Repetiert")));
+    const stBtnCls = isHalfRep ? "halfdone" : v.st;
     const ergBadge = v.e ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">✓ erg.</span>` : `<span class="pill pill-amber" style="padding:2px 7px;font-size:11px">⏳ offen</span>`;
     const apBadge = v.ap ? `<span class="pill pill-red" style="padding:2px 7px;font-size:11px" title="${esc(v.ap[3])}">🔥 ${v.ap[0]}× AP (${esc(v.ap[2])})</span>` : "";
     const dueG = vlDueRev(v);
     const rawG = vlRawRev(v);
+    const oneG = vlOnePassRev(v);
+    const remReps = vlRemainingReps(v);
     const skipBadge = v.skipRev
       ? `<span class="pill pill-amber" style="padding:2px 7px;font-size:11px" title="Grüne Reviews dieser VL sind aus der Totalmenge ausgeschlossen">📄 Nur ZF · 0 Grün${rawG > 0 ? ` (−${rawG} K)` : ""}</span>`
       : "";
+    const hardBadge = v.hardRep
+      ? (v.st === "done"
+        ? `<span class="pill pill-teal" style="padding:2px 7px;font-size:11px" title="Schwierige VL – beide Repetitionen abgeschlossen">🔁 Schwierig · 2/2 ✓</span>`
+        : (isHalfRep
+          ? `<span class="pill pill-red" style="padding:2px 7px;font-size:11px" title="1. Repetition erledigt – 2. Repetition ist noch offen">🔁 2. Rep. offen (+${oneG} K)</span>`
+          : `<span class="pill pill-red" style="padding:2px 7px;font-size:11px" title="Als schwierig markiert – wird 2× repetiert eingeplant">🔁 Schwierig · 2× Rep. (+${oneG} K)</span>`))
+      : "";
     const ankiInfo = (v.st === "open" && v.an > 0) ? `<span class="pill pill-blue" style="padding:2px 7px;font-size:11px">${v.an} neu (~${fmtHours(v.an/pace.blueKph)})</span>` :
-                     (v.st === "learned" && dueG > 0) ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">${dueG} grün (~${fmtHours(dueG/pace.greenKph)})</span>` : "";
+                     (v.st === "learned" && dueG > 0) ? `<span class="pill pill-green" style="padding:2px 7px;font-size:11px">${dueG} grün${remReps > 1 ? " (2×" + oneG + ")" : ""} (~${fmtHours(dueG/pace.greenKph)})</span>` : "";
     const timeLog = (v.learnSec ? `<span class="pill pill-purple" style="padding:2px 7px;font-size:11px">⏱️ Gel.: ${Math.max(1,Math.round(v.learnSec/60))}m</span>` : "") +
                     (v.revSec ? `<span class="pill pill-teal" style="padding:2px 7px;font-size:11px">🔁 Rep.: ${Math.max(1,Math.round(v.revSec/60))}m</span>` : "");
     const noteBadge = v.n ? `<span class="pill pill-muted" style="padding:2px 7px;font-size:11px">${esc(v.n)}</span>` : "";
     const hasUNote = !!(v.uNote && v.uNote.trim());
     const uNoteBadge = hasUNote ? `<span class="vlnote-pill" data-vl-note-toggle="${esc(v.id)}" title="Eigene Notiz bearbeiten">📝 ${esc(v.uNote.trim())}</span>` : "";
     const isRun = state.activeTimer && state.activeTimer.vlId === v.id;
-    const tBtnLbl = isRun ? "⏱️ Läuft" : (v.st === "open" ? "⏱️ Lernen" : (v.skipRev ? "⏱️ Rep. (opt.)" : "⏱️ Rep."));
+    const tBtnLbl = isRun ? "⏱️ Läuft" :
+                    (v.st === "open" ? "⏱️ Lernen" :
+                    (v.st === "learned" && v.hardRep ? (isHalfRep ? "⏱️ 2. Rep." : "⏱️ 1. Rep.") :
+                    (v.skipRev ? "⏱️ Rep. (opt.)" : "⏱️ Rep.")));
     const tBtnCls = isRun ? "btn-amber" : (v.st === "open" ? "btn-primary" : "btn-green");
     const apQs = AP_QUESTIONS[v.id] || null;
     const apOpen = apQs && openApVls.has(v.id);
@@ -2166,17 +2227,19 @@ function renderVLList(){
     const safeKey = "vl_" + v.id.replace(/[^a-zA-Z0-9]/g, "_");
     const hasApDiff = apQs && apQs.some(x => x.diff);
     const apToggleBtn = apQs ? `<button type="button" class="ap-toggle-btn ${apOpen?'open':''}" data-ap-toggle="${esc(v.id)}" title="Geprüfte MC-Altfragen (2022–2026) mit Antwortmöglichkeiten &amp; Anki-Abgleich ausklappen">📋 Altfragen (${apQs.length})${hasApDiff?' ⚠️':''} <span class="ap-chev">▾</span></button>` : "";
+    const hardBtn = `<button type="button" class="hardrep-btn ${v.hardRep?'on':''}" data-vl-hardrep="${esc(v.id)}" title="Schwierige VL markieren – plant automatisch eine 2. Repetition ein (+1× Grün)">${v.hardRep ? "🔁 2× Rep. ✓" : "🔁 2× Rep."}</button>`;
     const skipBtn = `<button type="button" class="skiprev-btn ${v.skipRev?'on':''}" data-vl-skiprev="${esc(v.id)}" title="Simpel / nur Zusammenfassung lesen – grüne Reviews dieser VL zählen nicht zur Totalmenge">${v.skipRev ? "📄 Nur ZF ✓" : "📄 Nur ZF"}</button>`;
     const noteBtn = `<button type="button" class="vlnote-btn ${hasUNote?'has-note':''} ${noteOpen?'open':''}" data-vl-note-toggle="${esc(v.id)}" title="Eigene Notiz zur VL schreiben (z. B. nur Zusammenfassung lesen)">📝${hasUNote ? " Notiz" : ""}</button>`;
     const noteDrawer = noteOpen ? `<div class="vl-note-drawer open">
       <div class="vl-note-row">
-        <input type="text" class="vl-note-in" id="vlnote_in_${safeKey}" data-vl-note-input="${esc(v.id)}" value="${esc(v.uNote || "")}" placeholder="Eigene Notiz (z. B. simpel – nur Zusammenfassung überfliegen falls nötig)...">
+        <input type="text" class="vl-note-in" id="vlnote_in_${safeKey}" data-vl-note-input="${esc(v.id)}" value="${esc(v.uNote || "")}" placeholder="Eigene Notiz (z. B. schwierig – unbedingt 2× repetieren / nur ZF)...">
         <button type="button" class="btn btn-sm btn-purple" data-vl-note-save="${esc(v.id)}">💾 Speichern</button>
         ${hasUNote ? `<button type="button" class="btn btn-sm" data-vl-note-clear="${esc(v.id)}" title="Notiz löschen">🗑️</button>` : ""}
         <button type="button" class="btn btn-sm" data-vl-note-toggle="${esc(v.id)}">✕</button>
       </div>
       <div class="vl-note-chips">
         <span style="font-size:11px;font-weight:700;color:var(--muted)">Schnell-Notiz:</span>
+        <button type="button" class="vl-note-chip" data-vl-note-hardpreset="${esc(v.id)}::Schwierig – unbedingt 2× repetieren">🔁 Schwierig – 2× repetieren</button>
         <button type="button" class="vl-note-chip" data-vl-note-preset="${esc(v.id)}::Nur Zusammenfassung lesen (falls nötig)">📄 Nur Zusammenfassung lesen</button>
         <button type="button" class="vl-note-chip" data-vl-note-preset="${esc(v.id)}::Simpel – kein Grün-Rep. nötig">⚡ Simpel – kein Rep. nötig</button>
         <button type="button" class="vl-note-chip" data-vl-note-preset="${esc(v.id)}::Nur Altfragen kurz anschauen">🎯 Nur Altfragen anschauen</button>
@@ -2187,15 +2250,16 @@ function renderVLList(){
     </div>` : "";
     const apDrawer = apQs ? `<div class="vl-ap-drawer ${apOpen?'open':''}" id="apdrawer_${safeKey}">${apOpen ? renderApCardsHtml(apQs, safeKey) : ""}</div>` : "";
 
-    return `<div class="vl-row st-${v.st} ${v.skipRev?'is-skiprev':''} ${isRun?'is-running':''}">
+    return `<div class="vl-row st-${v.st} ${v.skipRev?'is-skiprev':''} ${v.hardRep?'is-hardrep':''} ${isRun?'is-running':''}">
       <div class="vl-left">
-        <button class="st-btn ${v.st}" data-vl-cycle="${esc(v.id)}">${stLbl}</button>
+        <button class="st-btn ${stBtnCls}" data-vl-cycle="${esc(v.id)}">${stLbl}</button>
         <div class="vl-meta">
           <div class="vl-title"><span class="vl-code">${esc(v.id)}</span>${esc(v.t)}</div>
-          <div class="vl-tags">${ergBadge}${skipBadge}${ankiInfo}${timeLog}${apBadge}${uNoteBadge}${noteBadge}</div>
+          <div class="vl-tags">${ergBadge}${hardBadge}${skipBadge}${ankiInfo}${timeLog}${apBadge}${uNoteBadge}${noteBadge}</div>
         </div>
       </div>
       <div class="vl-right">
+        ${hardBtn}
         ${skipBtn}
         ${noteBtn}
         ${apToggleBtn}
@@ -2434,8 +2498,10 @@ function renderAP(){
     const apQText = AP_QUESTIONS[v.id] ? AP_QUESTIONS[v.id].map(x => x.y + " " + x.q + " " + (x.opts ? x.opts.join(" ") : "") + " " + x.a + " " + x.e + " " + (x.srcLabel || "") + (x.diff ? (" " + x.diff.title + " " + x.diff.mc + " " + x.diff.anki) : "")).join(" ") : "";
     return (v.id + " " + v.t + " " + v.s + " " + v.ap[3] + " " + apQText).toLowerCase().includes(q);
   }).map(v => {
-    const stPill = v.st === "open" ? `<span class="pill pill-blue">○ Offen</span>` :
-                   v.st === "learned" ? `<span class="pill pill-green">● Gelernt</span>` : `<span class="pill pill-purple">✓ Repetiert</span>`;
+    const isHalfAp = !!(v.hardRep && v.st === "learned" && (Number(v.repDone) || 0) >= 1);
+    const stPill = v.st === "open" ? `<span class="pill pill-blue">○ Offen${v.hardRep ? " · 2×" : ""}</span>` :
+                   v.st === "learned" ? (isHalfAp ? `<span class="pill pill-amber">◐ 1/2 Rep.</span>` : `<span class="pill pill-green">● Gelernt${v.hardRep ? " (0/2)" : ""}</span>`) :
+                   `<span class="pill pill-purple">${v.hardRep ? "✓ 2× Rep." : "✓ Repetiert"}</span>`;
     const qs = AP_QUESTIONS[v.id] || null;
     const isOpen = qs && openApTableVls.has(v.id);
     const tKey = "apt_" + v.id.replace(/[^a-zA-Z0-9]/g, "_");
@@ -2516,14 +2582,59 @@ function toggleVlSkipRev(id, forcedVal){
   const next = (typeof forcedVal === "boolean") ? forcedVal : !v.skipRev;
   if(next === !!v.skipRev) return;
   pushUndo((next ? "Nur ZF aktiviert: " : "Nur ZF entfernt: ") + v.id);
-  const rawG = vlRawRev(v);
+  const dueBefore = vlDueRev(v);
   v.skipRev = next;
+  if(next){
+    v.hardRep = false;
+    if(v.st === "learned" && (Number(v.repDone) || 0) >= 1) v.st = "done";
+  }
+  const dueAfter = vlDueRev(v);
+  const diff = dueAfter - dueBefore;
   saveState();
   renderAll();
   if(next){
-    showToast("📄 " + v.t + " → Nur Zusammenfassung" + (rawG > 0 ? " (−" + rawG + " Grün aus Totalmenge)" : " (0 Grün)"), true);
+    showToast("📄 " + v.t + " → Nur Zusammenfassung" + (diff < 0 ? " (" + diff + " Grün aus Totalmenge)" : " (0 Grün)"), true);
   } else {
-    showToast("🔁 " + v.t + " → wieder normal repetieren" + (rawG > 0 ? " (+" + rawG + " Grün)" : ""), true);
+    showToast("🔁 " + v.t + " → wieder normal repetieren" + (diff > 0 ? " (+" + diff + " Grün)" : ""), true);
+  }
+}
+
+function toggleVlHardRep(id, forcedVal){
+  const v = state.vls.find(x => x.id === id);
+  if(!v) return;
+  const next = (typeof forcedVal === "boolean") ? forcedVal : !v.hardRep;
+  if(next === !!v.hardRep) return;
+  pushUndo((next ? "Schwierig (2× Rep.) markiert: " : "2× Rep. entfernt: ") + v.id);
+  const dueBefore = vlDueRev(v);
+  if(next){
+    v.hardRep = true;
+    v.skipRev = false;
+    if(v.st === "done"){
+      v.st = "learned";
+      v.repDone = 1;
+    }
+  } else {
+    v.hardRep = false;
+    if(v.st === "learned" && (Number(v.repDone) || 0) >= 1){
+      v.st = "done";
+      v.repDone = 1;
+    } else if(v.st === "done"){
+      v.repDone = 1;
+    } else {
+      v.repDone = 0;
+    }
+  }
+  const dueAfter = vlDueRev(v);
+  const diff = dueAfter - dueBefore;
+  saveState();
+  renderAll();
+  if(next){
+    const msg = (v.st === "learned" && (Number(v.repDone)||0) >= 1)
+      ? ("🔁 " + v.t + " → Schwierig (2. Rep. eingeplant" + (diff > 0 ? ": +" + diff + " Grün" : "") + ")")
+      : ("🔁 " + v.t + " → Schwierig / 2× Repetieren" + (diff > 0 ? " (+" + diff + " Grün)" : ""));
+    showToast(msg, true);
+  } else {
+    showToast("✓ " + v.t + " → 2. Repetition entfernt" + (diff < 0 ? " (" + diff + " Grün)" : ""), true);
   }
 }
 
@@ -2544,13 +2655,13 @@ function cycleVLStatus(id, fromAxo){
   if(!v) return;
   pushUndo("VL " + v.id + " geändert");
   const prev = v.st;
-  const prevDueG = vlDueRev(v);
-  const next = fromAxo ? "learned" : (prev === "open" ? "learned" : (prev === "learned" ? "done" : "open"));
-  v.st = next;
   const cards = v.an > 0 ? v.an : (Number(v.k) || 0);
+  const oneG = vlOnePassRev(v) || (Number(v.k) || 0);
   const today = state.days.find(d => d.d === getTodayStr());
 
-  if(prev === "open" && next === "learned"){
+  if(fromAxo){
+    v.st = "learned";
+    v.repDone = 0;
     const xpGain = Math.max(15, cards * 2);
     const coinGain = Math.max(8, Math.round(cards * 0.8));
     state.axo.xp += xpGain;
@@ -2559,32 +2670,65 @@ function cycleVLStatus(id, fromAxo){
     if(today) today.b = (Number(today.b)||0) + cards;
     triggerCelebrate(v.b, cards);
     showToast("⚔️ " + v.t + " → Gelernt (-" + cards + " Blau, +" + xpGain + " XP)", true);
-  } else if(prev === "learned" && next === "done"){
+    saveState();
+    renderAll();
+    return;
+  }
+
+  if(prev === "open"){
+    v.st = "learned";
+    v.repDone = 0;
+    const xpGain = Math.max(15, cards * 2);
+    const coinGain = Math.max(8, Math.round(cards * 0.8));
+    state.axo.xp += xpGain;
+    state.axo.coins += coinGain;
+    state.axo.speech = "⚔️ Volltreffer! -" + cards + " HP auf den Block-Boss (+" + xpGain + " XP)!";
+    if(today) today.b = (Number(today.b)||0) + cards;
+    triggerCelebrate(v.b, cards);
+    showToast("⚔️ " + v.t + " → Gelernt (-" + cards + " Blau, +" + xpGain + " XP)", true);
+  } else if(prev === "learned"){
     if(v.skipRev){
+      v.st = "done";
+      v.repDone = 0;
       state.axo.xp += 10;
       state.axo.coins += 5;
       state.axo.speech = "📄 Zusammenfassung abgehakt! (+10 XP)";
       showToast("✓ " + v.t + " → Erledigt (Nur ZF · 0 Grün, +10 XP)", true);
-    } else {
-      const revCards = prevDueG || (Number(v.k) || 0);
-      if(today && revCards > 0) today.g = (Number(today.g)||0) + revCards;
-      v.revLogged = (Number(v.revLogged)||0) + revCards;
-      const xpGain = Math.max(10, Math.round(revCards * 1.2));
-      const coinGain = Math.max(5, Math.round(revCards * 0.5));
+    } else if(v.hardRep && (Number(v.repDone) || 0) < 1){
+      // 1st of 2 repetitions done -> stays learned with 1/2 Rep.
+      v.repDone = 1;
+      if(today && oneG > 0) today.g = (Number(today.g)||0) + oneG;
+      v.revLogged = (Number(v.revLogged)||0) + oneG;
+      const xpGain = Math.max(10, Math.round(oneG * 1.2));
+      const coinGain = Math.max(5, Math.round(oneG * 0.5));
       state.axo.xp += xpGain;
       state.axo.coins += coinGain;
-      state.axo.speech = "✅ Repetiert! " + revCards + " grüne Karten sitzen (+" + xpGain + " XP)!";
-      showToast("✓ " + v.t + " → Repetiert (-" + revCards + " Grün-Rest, +" + xpGain + " XP)", true);
+      state.axo.speech = "🔁 1/2 Repetiert! Noch 1× für diese schwierige VL (+" + xpGain + " XP)!";
+      showToast("◐ " + v.t + " → 1/2 Repetiert (−" + oneG + " Grün-Rest · 2. Rep. bleibt offen, +" + xpGain + " XP)", true);
+    } else {
+      v.st = "done";
+      v.repDone = v.hardRep ? 2 : 1;
+      if(today && oneG > 0) today.g = (Number(today.g)||0) + oneG;
+      v.revLogged = (Number(v.revLogged)||0) + oneG;
+      const xpGain = Math.max(10, Math.round(oneG * 1.2));
+      const coinGain = Math.max(5, Math.round(oneG * 0.5));
+      state.axo.xp += xpGain;
+      state.axo.coins += coinGain;
+      state.axo.speech = v.hardRep
+        ? ("✅ 2/2 Repetiert! Schwierige VL gemeistert (+" + xpGain + " XP)!")
+        : ("✅ Repetiert! " + oneG + " grüne Karten sitzen (+" + xpGain + " XP)!");
+      showToast((v.hardRep ? "✓ " + v.t + " → 2/2 Repetiert" : "✓ " + v.t + " → Repetiert") + " (−" + oneG + " Grün-Rest, +" + xpGain + " XP)", true);
     }
-  } else if(prev !== "open" && next === "open"){
+  } else {
+    // prev === "done" -> reset to open
+    v.st = "open";
+    v.repDone = 0;
     if(today) today.b = Math.max(0, (Number(today.b)||0) - cards);
-    if(prev === "done" && (Number(v.revLogged)||0) > 0){
+    if((Number(v.revLogged)||0) > 0){
       if(today) today.g = Math.max(0, (Number(today.g)||0) - (Number(v.revLogged)||0));
       v.revLogged = 0;
     }
     showToast(v.t + " → wieder Offen", true);
-  } else {
-    showToast(v.t + " → Repetiert", true);
   }
   saveState();
   renderAll();
@@ -2887,6 +3031,12 @@ document.addEventListener("click", function(e){
   const vlCyc = e.target.closest("[data-vl-cycle]");
   if(vlCyc){ cycleVLStatus(vlCyc.dataset.vlCycle, false); return; }
 
+  const hardBtnEl = e.target.closest("[data-vl-hardrep]");
+  if(hardBtnEl){
+    toggleVlHardRep(hardBtnEl.dataset.vlHardrep);
+    return;
+  }
+
   const skipBtnEl = e.target.closest("[data-vl-skiprev]");
   if(skipBtnEl){
     toggleVlSkipRev(skipBtnEl.dataset.vlSkiprev);
@@ -2922,19 +3072,42 @@ document.addEventListener("click", function(e){
     return;
   }
 
+  const noteHardPreEl = e.target.closest("[data-vl-note-hardpreset]");
+  if(noteHardPreEl){
+    const [id, txt] = noteHardPreEl.dataset.vlNoteHardpreset.split("::");
+    const v = state.vls.find(x => x.id === id);
+    if(v){
+      pushUndo("Notiz & 2× Rep.: " + v.id);
+      const dueBefore = vlDueRev(v);
+      v.uNote = txt;
+      v.hardRep = true;
+      v.skipRev = false;
+      if(v.st === "done"){ v.st = "learned"; v.repDone = 1; }
+      const diff = vlDueRev(v) - dueBefore;
+      openNoteVls.delete(id);
+      saveState();
+      renderAll();
+      showToast("🔁 " + v.t + " → «" + txt + "»" + (diff > 0 ? " (+" + diff + " Grün)" : ""), true);
+    }
+    return;
+  }
+
   const notePreEl = e.target.closest("[data-vl-note-preset]");
   if(notePreEl){
     const [id, txt] = notePreEl.dataset.vlNotePreset.split("::");
     const v = state.vls.find(x => x.id === id);
     if(v){
       pushUndo("Notiz & Nur ZF: " + v.id);
+      const dueBefore = vlDueRev(v);
       v.uNote = txt;
-      const savedBefore = v.skipRev ? 0 : vlRawRev(v);
       v.skipRev = true;
+      v.hardRep = false;
+      if(v.st === "learned" && (Number(v.repDone)||0) >= 1) v.st = "done";
+      const diff = vlDueRev(v) - dueBefore;
       openNoteVls.delete(id);
       saveState();
       renderAll();
-      showToast("📄 " + v.t + " → «" + txt + "»" + (savedBefore > 0 ? " (−" + savedBefore + " Grün)" : ""), true);
+      showToast("📄 " + v.t + " → «" + txt + "»" + (diff < 0 ? " (" + diff + " Grün)" : ""), true);
     }
     return;
   }
