@@ -455,6 +455,40 @@ input[type=number]{-moz-appearance:textfield}
 .quiz-sol-wrap{display:none;flex-direction:column;gap:7px;margin-top:10px}
 .quiz-sol-wrap.open{display:flex}
 .btn-rec-pulse{box-shadow:0 0 0 3px var(--primary-soft);transform:translateY(-1px)}
+/* === v9.16 DYNAMISCHER TAGES-MC-PLAN & MC-STATISTIK === */
+.mc-daily-box{
+  margin-top:12px;padding:12px 15px;border-radius:12px;
+  background:linear-gradient(135deg,var(--amber-soft),var(--primary-soft));
+  border:1.5px solid rgba(217,119,6,.32);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+}
+.mc-daily-box.is-done{
+  background:linear-gradient(135deg,var(--green-soft),var(--teal-soft));
+  border-color:rgba(22,163,74,.38);
+}
+.mc-daily-main{flex:1;min-width:260px}
+.mc-daily-title{font-size:14px;font-weight:900;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mc-daily-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.mc-daily-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;flex-shrink:0}
+.quiz-daily-strip{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);
+  margin-bottom:8px;font-size:12px;
+}
+.quiz-daily-strip.done{background:var(--green-soft);border-color:rgba(22,163,74,.38)}
+.mc-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:14px}
+.mc-stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 13px}
+.mc-stat-lbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mc-stat-val{font-size:21px;font-weight:900;margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.mc-stat-sub{font-size:11.5px;color:var(--muted);line-height:1.35}
+.mc-mini-bar{height:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:4px;min-width:64px}
+.mc-mini-bar>div{height:100%;border-radius:999px;transition:width .3s ease}
+.mc-weak-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);margin-bottom:6px;font-size:12.5px}
+.mc-weak-item:last-child{margin-bottom:0}
+.ap-track-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;margin-top:6px;padding-top:7px;border-top:1px dashed var(--border2);font-size:11.5px}
+.sched-mc-btn{border:none;background:transparent;padding:0;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.sched-mc-btn:hover{text-decoration:underline}
+
 
 
 
@@ -491,7 +525,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="brand-ico">🩺</div>
       <div>
         <h1>Masterprüfung 9. Sem. · Lernplan, VL-Timer &amp; Dr. Axo</h1>
-        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 · 282× 📑 Original-VL-Folien &amp; 38 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Quiz-Daten v14.1 (28.12.2026) · v9.15</p>
+        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 · 282× 📑 Original-VL-Folien &amp; 38 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Tages-MC &amp; Statistik · Quiz-Daten v14.1 (28.12.2026) · v9.16</p>
       </div>
     </div>
     <div class="top-actions">
@@ -557,17 +591,19 @@ input[type=number]{-moz-appearance:textfield}
           <div id="cockpitList"></div>
         </div>
       </div>
+      <div class="mc-daily-box" id="cockpitMcBox"></div>
     </div>
 
     <div class="card">
       <div class="card-head">
         <div>
           <div class="card-title">Dynamischer Tagesplan (22. Dez 2026 – 13. Jan 2027)</div>
-          <p style="font-size:12.5px;color:var(--muted)"><strong>Tageswechsel um 04:00 Uhr</strong> (wie in Anki – Lernen bis 03:59 zählt noch zum laufenden Tag). <strong>Blau &amp; Gesamt-Grün (kein Doppelabzug):</strong> Der Grün-Rest enthält von Anfang an <strong>alle</strong> noch nicht repetierten VLs (alter Backlog + neue VLs). Beim Lernen neuer VLs addiert sich nichts mehr oben drauf – Grün sinkt nur noch beim Repetieren (⏱️ Rep., ⏱️ Freie Session oder <em>Gelernt G</em>).</p>
+          <p style="font-size:12.5px;color:var(--muted)"><strong>Tageswechsel um 04:00 Uhr</strong> (wie in Anki – Lernen bis 03:59 zählt noch zum laufenden Tag). <strong>Blau, Gesamt-Grün &amp; Tages-Altfragen:</strong> Alle offenen MC-Altfragen verteilen sich dynamisch bis zur Prüfung; falsch beantwortete Fragen wandern automatisch als <strong>🔁 Vortags-Wiederholung</strong> auf den nächsten Lerntag.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <span class="pill pill-blue" id="planBlauInfo"></span>
           <span class="pill pill-green" id="planGruenInfo"></span>
+          <span class="pill pill-amber" id="planMcInfo"></span>
           <span class="pill pill-purple" id="planHoursInfo"></span>
         </div>
       </div>
@@ -579,9 +615,11 @@ input[type=number]{-moz-appearance:textfield}
               <th>Typ</th>
               <th>Soll Blau</th>
               <th>Soll Grün</th>
+              <th>Soll MC</th>
               <th>Lernzeit (auto)</th>
               <th>Gelernt B (auto)</th>
               <th>Gelernt G</th>
+              <th>MC erledigt</th>
               <th>Fokus / Meilenstein</th>
             </tr>
           </thead>
@@ -771,19 +809,22 @@ input[type=number]{-moz-appearance:textfield}
               <option value="pharma">💊 Pharma Bonus (25)</option>
             </select>
             <select class="sel-in" id="quizPoolMode" style="padding:5px 8px;font-size:12.5px">
+              <option value="daily_today">📅 Tages-Dosis (Vortag zuerst + neue gelernte VLs)</option>
+              <option value="due_retry">🔁 Nur fällige Vortags-Fehler</option>
               <option value="learned_unsolved">🎓 Nur aus gelernten VLs (offen)</option>
               <option value="hot_learned">🔥 Dauerbrenner (≥3× AP · gelernt)</option>
               <option value="learned_all">🎓 Alle aus gelernten VLs (mischen)</option>
               <option value="unsolved">Alle offenen Fragen</option>
               <option value="diff">⚠️ Nur MC ≠ Anki / Hinweise (37)</option>
-              <option value="review">Nur «Nochmal merken»</option>
+              <option value="review">Alle «Nochmal merken» (inkl. heute)</option>
               <option value="all">Alle Fragen im Fach mischen</option>
             </select>
-            <button class="btn btn-sm btn-primary" id="quizSprintBtn">🏁 3er-Pausenrunde starten</button>
-            <button class="btn btn-sm" id="quizNextBtn">🎲 Nächste Frage</button>
-            <button class="btn btn-sm" id="quizResetBtn" title="Quiz-Fortschritt zurücksetzen">↺ Reset</button>
+            <button class="btn btn-sm btn-primary" id="quizSprintBtn">🏁 3er-Pausenrunde</button>
+            <button class="btn btn-sm" id="quizNextBtn">🎲 Nächste</button>
+            <button class="btn btn-sm" id="quizResetBtn" title="Quiz-Fortschritt &amp; MC-Statistik zurücksetzen">↺ Reset</button>
           </div>
 
+          <div class="quiz-daily-strip" id="quizDailyStrip"></div>
           <div id="quizSprintBanner" style="display:none;font-size:12.5px;font-weight:800;color:var(--primary);margin-bottom:6px"></div>
 
           <div class="quiz-card" id="quizActiveArea">
@@ -857,6 +898,64 @@ input[type=number]{-moz-appearance:textfield}
         <div class="card-title" style="margin-bottom:8px">🎯 Live-Punkte-Prognose (MC 5.1 · 150 Punkte)</div>
         <div id="forecastBox"></div>
         <div style="margin-top:14px" id="statsBlocks"></div>
+      </div>
+    </div>
+
+    <div class="card" id="mcStatsCard">
+      <div class="card-head">
+        <div>
+          <div class="card-title">🎯 MC-Altfragen-Statistik, Trefferquote &amp; Tagesverlauf</div>
+          <p style="font-size:12px;color:var(--muted)">Live aus allen im Dr.-Axo-Quiz oder in der VL-Liste gewerteten Altfragen — inkl. Erstversuch vs. Vortags-Wiederholung, Block- &amp; Fragetyp-Analyse.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" id="statsDailyMcBtn">🎯 Tages-Altfragen starten</button>
+        </div>
+      </div>
+
+      <div class="mc-stat-grid" id="mcStatKpis"></div>
+
+      <div class="grid-2" style="margin-bottom:14px">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:6px">📚 Abdeckung &amp; Trefferquote nach Themenblock</div>
+          <div class="sched-wrap">
+            <table>
+              <thead>
+                <tr><th>Block</th><th>Gewusst</th><th>Gelernt offen</th><th>Versuche</th><th>Trefferquote</th></tr>
+              </thead>
+              <tbody id="mcStatBlockBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:6px">🧩 Trefferquote nach Fragetyp &amp; Stolperfallen</div>
+          <div class="sched-wrap">
+            <table>
+              <thead>
+                <tr><th>Fragetyp</th><th>Gewusst / Versuche</th><th>Trefferquote</th></tr>
+              </thead>
+              <tbody id="mcStatTypeBody"></tbody>
+            </table>
+          </div>
+          <div id="mcStatTipBox" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:6px">📅 Tagesverlauf (beantwortete MC-Altfragen pro Tag)</div>
+          <div class="sched-wrap" style="max-height:290px;overflow-y:auto">
+            <table>
+              <thead>
+                <tr><th>Tag</th><th>Total</th><th>✅ Gewusst</th><th>❌ Falsch</th><th>🔁 Vortag</th><th>Quote</th></tr>
+              </thead>
+              <tbody id="mcStatDailyBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:6px">⚠️ Schwächste Vorlesungen / Fehler-Hotspots</div>
+          <div id="mcStatWeakList"></div>
+        </div>
       </div>
     </div>
 
@@ -1075,6 +1174,27 @@ function renderApDiffBox(item){
   </div>`;
 }
 
+function renderApMcTrackRow(item, cardKey){
+  if(!item || !item.id || !ALL_QUIZ_IDS.has(item.id)) return "";
+  const solved = (state.quiz && Array.isArray(state.quiz.solved)) ? state.quiz.solved.includes(item.id) : false;
+  const again = (state.quiz && Array.isArray(state.quiz.again)) ? state.quiz.again.includes(item.id) : false;
+  const dueR = isQuizDueRetry(item, getTodayStr());
+  const stBadge = dueR
+    ? `<span class="pill pill-red" style="padding:2px 7px;font-size:10.5px">🔁 Heute zur Wiederholung fällig</span>`
+    : (solved
+        ? `<span class="pill pill-green" style="padding:2px 7px;font-size:10.5px">✅ Im MC-Plan gewusst</span>`
+        : (again
+            ? `<span class="pill pill-amber" style="padding:2px 7px;font-size:10.5px">🔜 Für morgen vorgemerkt</span>`
+            : `<span style="color:var(--muted)">Noch nicht im MC-Plan gewertet</span>`));
+  return `<div class="ap-track-row">
+    <div>${stBadge}</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button type="button" class="btn btn-sm ${solved?'btn-green':''}" data-ap-track="${esc(item.id)}::1::${esc(cardKey)}">✅ Gewusst</button>
+      <button type="button" class="btn btn-sm ${again?'btn-amber':''}" data-ap-track="${esc(item.id)}::0::${esc(cardKey)}">🔁 Morgen wiederholen</button>
+    </div>
+  </div>`;
+}
+
 function renderSingleApCardInner(item, cardKey){
   const st = getApCardState(cardKey);
   const rev = !!st.revealed;
@@ -1178,6 +1298,7 @@ function renderSingleApCardInner(item, cardKey){
       ${renderApDiffBox(item)}
       <div class="ap-ans-box"><strong>✅ Prüfungsantwort:</strong> ${esc(item.a)}</div>
       <div class="ap-exp-box"><strong>${getApExpTitle(item)}</strong> ${esc(item.e)}${renderApSourceLinks(item)}</div>
+      ${renderApMcTrackRow(item, cardKey)}
     </div>
   `;
 }
@@ -1276,10 +1397,13 @@ function defaultState(){
     quiz: {
       solved: [],
       again: [],
+      wrongOn: {},
+      dailyLog: {},
+      history: [],
       streak: 0,
       bestStreak: 0,
-      currentId: "q01",
-      poolMode: "learned_unsolved",
+      currentId: null,
+      poolMode: "daily_today",
       sprintLeft: 0
     },
     axo: {
@@ -1327,6 +1451,11 @@ function mergeState(parsed){
   merged.quiz = Object.assign(def.quiz, parsed.quiz || {});
   merged.quiz.solved = (Array.isArray(merged.quiz.solved) ? merged.quiz.solved : []).filter(id => ALL_QUIZ_IDS.has(id));
   merged.quiz.again = (Array.isArray(merged.quiz.again) ? merged.quiz.again : []).filter(id => ALL_QUIZ_IDS.has(id));
+  const rawWrongOn = (parsed.quiz && parsed.quiz.wrongOn && typeof parsed.quiz.wrongOn === "object") ? parsed.quiz.wrongOn : {};
+  merged.quiz.wrongOn = {};
+  Object.keys(rawWrongOn).forEach(k => { if(ALL_QUIZ_IDS.has(k) && typeof rawWrongOn[k] === "string") merged.quiz.wrongOn[k] = rawWrongOn[k]; });
+  merged.quiz.dailyLog = (parsed.quiz && parsed.quiz.dailyLog && typeof parsed.quiz.dailyLog === "object") ? parsed.quiz.dailyLog : {};
+  merged.quiz.history = Array.isArray(parsed.quiz && parsed.quiz.history) ? parsed.quiz.history.filter(h => h && ALL_QUIZ_IDS.has(h.id)).slice(-2500) : [];
   if(merged.quiz.currentId && !ALL_QUIZ_IDS.has(merged.quiz.currentId)) merged.quiz.currentId = null;
   const greenSessMap = new Map();
   if(Array.isArray(parsed.sessions)){
@@ -1725,9 +1854,102 @@ function calcVlTotals(){
   return {openNew, dueRev, totalK, openCnt, learnedCnt, doneCnt, vlRevLogged, skipRevCnt, skipRevSaved, hardRepCnt, hardRepOpenCnt, hardRepExtra, blocks};
 }
 
+const MC_SEC_PER_Q = 45; // ~45 Sek. pro MC-Altfrage inkl. kurzer Kontrolle
+
+function getDayMcLog(iso){
+  const dl = (state.quiz && state.quiz.dailyLog) || {};
+  const raw = dl[iso] || {};
+  return {
+    done: Number(raw.done) || 0,
+    right: Number(raw.right) || 0,
+    wrong: Number(raw.wrong) || 0,
+    newIds: Array.isArray(raw.newIds) ? raw.newIds : [],
+    revIds: Array.isArray(raw.revIds) ? raw.revIds : []
+  };
+}
+
+function calcMcPlan(){
+  const todayIso = getTodayStr();
+  const qState = state.quiz || {};
+  const solvedSet = new Set((qState.solved || []).filter(id => MAIN_QUIZ_IDS.has(id)));
+  const againSet = new Set((qState.again || []).filter(id => MAIN_QUIZ_IDS.has(id)));
+  const wrongOn = qState.wrongOn || {};
+
+  const learnedBank = QUIZ_BANK.filter(isQuizFromLearnedVL);
+  const learnedSolvedCnt = learnedBank.filter(q => solvedSet.has(q.id)).length;
+  const dueRetryList = QUIZ_BANK.filter(q => againSet.has(q.id) && (!wrongOn[q.id] || wrongOn[q.id] < todayIso));
+  const tomorrowRetryList = QUIZ_BANK.filter(q => againSet.has(q.id) && wrongOn[q.id] === todayIso);
+  const unseenAll = QUIZ_BANK.filter(q => !solvedSet.has(q.id) && !againSet.has(q.id));
+  const unseenLearned = unseenAll.filter(isQuizFromLearnedVL);
+
+  const todayLog = getDayMcLog(todayIso);
+  const todayNewDone = todayLog.newIds.filter(id => MAIN_QUIZ_IDS.has(id)).length;
+  const todayRevDone = todayLog.revIds.filter(id => MAIN_QUIZ_IDS.has(id)).length;
+  const todayUniqueDone = todayNewDone + todayRevDone;
+
+  const todayDay = state.days.find(d => d.d === todayIso);
+  const todayIsActive = !!(todayDay && todayDay.type !== "free" && todayDay.type !== "exam");
+  const nextActiveDay = state.days.find(d => d.d > todayIso && d.type !== "free" && d.type !== "exam") || null;
+
+  let mcUnits = 0, futureUnits = 0;
+  for(const d of state.days){
+    if(d.d < todayIso || d.type === "exam" || d.type === "free") continue;
+    const u = (d.type === "full") ? 1 : 0.5;
+    mcUnits += u;
+    if(d.d > todayIso) futureUnits += u;
+  }
+
+  const mcNewPerFull = mcUnits > 0 ? Math.ceil((unseenAll.length + (todayIsActive ? todayNewDone : 0)) / mcUnits) : 0;
+  const todayRawNew = todayIsActive ? (todayDay.type === "full" ? mcNewPerFull : Math.ceil(mcNewPerFull * 0.5)) : 0;
+  const todaySollNew = todayIsActive ? Math.min(unseenAll.length + todayNewDone, todayRawNew) : 0;
+  const todaySollRev = todayIsActive ? (dueRetryList.length + todayRevDone) : 0;
+  const todaySollTotal = todaySollNew + todaySollRev;
+
+  const remNewToday = todayIsActive ? Math.max(0, todaySollNew - todayNewDone) : 0;
+  const remRevToday = dueRetryList.length;
+  const remToday = remNewToday + remRevToday;
+
+  const remUnseenAfterToday = Math.max(0, unseenAll.length - remNewToday);
+  const futurePerFull = futureUnits > 0 ? Math.ceil(remUnseenAfterToday / futureUnits) : 0;
+  const nextDayQueuedRev = tomorrowRetryList.length + (todayIsActive ? 0 : dueRetryList.length);
+
+  const dayMcPlan = state.days.map(d => {
+    const log = getDayMcLog(d.d);
+    let sollNew = 0, sollRev = 0;
+    if(d.d === todayIso && todayIsActive){
+      sollNew = todaySollNew;
+      sollRev = todaySollRev;
+    } else if(d.d > todayIso && d.type !== "exam" && d.type !== "free"){
+      sollNew = (d.type === "full") ? futurePerFull : Math.ceil(futurePerFull * 0.5);
+      if(nextActiveDay && d.d === nextActiveDay.d) sollRev = nextDayQueuedRev;
+    }
+    const sollTotal = sollNew + sollRev;
+    const estMcH = (sollTotal * MC_SEC_PER_Q) / 3600;
+    return {sollNew, sollRev, sollTotal, estMcH, log};
+  });
+
+  const remAllMc = unseenAll.length + dueRetryList.length + tomorrowRetryList.length;
+  const mcHoursNeeded = (remAllMc * MC_SEC_PER_Q) / 3600;
+
+  return {
+    todayIso, todayIsActive, nextActiveDay,
+    totalMain: QUIZ_BANK.length,
+    solvedCnt: solvedSet.size,
+    learnedTotal: learnedBank.length,
+    learnedSolvedCnt,
+    dueRetryList, tomorrowRetryList, unseenAll, unseenLearned,
+    todayLog, todayNewDone, todayRevDone, todayUniqueDone,
+    todaySollNew, todaySollRev, todaySollTotal,
+    remNewToday, remRevToday, remToday,
+    mcUnits, mcNewPerFull, futurePerFull, nextDayQueuedRev,
+    mcHoursNeeded, dayMcPlan
+  };
+}
+
 function calcSchedule(){
   const pace = calcPace();
   const vl = calcVlTotals();
+  const mc = calcMcPlan();
   const todayIso = getTodayStr();
 
   const remBlau = vl.openNew;
@@ -1756,24 +1978,25 @@ function calcSchedule(){
 
   const blauHoursNeeded = remBlau / pace.blueKph;
   const gruenHoursNeeded = remGruen / pace.greenKph;
-  const totalHoursNeeded = blauHoursNeeded + gruenHoursNeeded;
-  const hoursPerFull = (blauPerFull / pace.blueKph) + (gruenPerFull / pace.greenKph);
+  const totalHoursNeeded = blauHoursNeeded + gruenHoursNeeded + mc.mcHoursNeeded;
+  const hoursPerFull = (blauPerFull / pace.blueKph) + (gruenPerFull / pace.greenKph) + ((mc.mcNewPerFull * MC_SEC_PER_Q) / 3600);
 
-  const dayPlan = state.days.map(d => {
+  const dayPlan = state.days.map((d, idx) => {
     let sollB = 0, sollG = 0;
     if(d.d >= todayIso && d.type !== "exam" && d.type !== "free"){
       if(d.type === "full"){ sollB = blauPerFull; sollG = gruenPerFull; }
       else if(d.type === "half"){ sollB = Math.ceil(blauPerFull * 0.5); sollG = Math.ceil(gruenPerFull * 0.5); }
       else if(d.type === "puffer"){ sollB = 0; sollG = Math.ceil(gruenPerFull * 0.5); }
     }
-    const estH = (sollB / pace.blueKph) + (sollG / pace.greenKph);
-    return {sollB, sollG, estH};
+    const mcD = mc.dayMcPlan[idx] || {sollNew:0, sollRev:0, sollTotal:0, estMcH:0, log:{done:0,right:0,wrong:0,newIds:[],revIds:[]}};
+    const estH = (sollB / pace.blueKph) + (sollG / pace.greenKph) + mcD.estMcH;
+    return {sollB, sollG, estH, sollMcNew: mcD.sollNew, sollMcRev: mcD.sollRev, sollMc: mcD.sollTotal, estMcH: mcD.estMcH, mcLog: mcD.log};
   });
 
   return {
     loggedBlau, loggedGruen, remBlau, remGruen,
     blauUnits, gruenUnits, blauPerFull, gruenPerFull,
-    blauHoursNeeded, gruenHoursNeeded, totalHoursNeeded, hoursPerFull, dayPlan
+    blauHoursNeeded, gruenHoursNeeded, totalHoursNeeded, hoursPerFull, dayPlan, mc
   };
 }
 
@@ -1966,7 +2189,7 @@ function finishVlTimer(){
   showToast("⚔️ Boss-Treffer -" + cards + " HP! (" + fmtClock(sec) + " · " + fmtNum(kph) + " K/h)", true, "🎮 3er-Pausenquiz", () => openPauseQuizSprint());
 }
 
-/* ====== MC-ALTFRAGEN PAUSEN-MINISPIEL (v14.1) ====== */
+/* ====== MC-ALTFRAGEN PAUSEN-MINISPIEL & TAGES-DOSIS (v14.1 / v9.16) ====== */
 function isQuizFromLearnedVL(q){
   if(!q) return false;
   if(q.b === "pharma") return true; // Bonus-Pool separat wählbar
@@ -1977,6 +2200,15 @@ function isQuizFromLearnedVL(q){
   });
 }
 
+function isQuizDueRetry(q, todayIso){
+  if(!q) return false;
+  const iso = todayIso || getTodayStr();
+  const again = state.quiz.again || [];
+  if(!again.includes(q.id)) return false;
+  const wo = (state.quiz.wrongOn || {})[q.id];
+  return !wo || wo < iso;
+}
+
 function getQuizBaseBank(){
   const blk = document.getElementById("quizBlockFilter").value;
   if(blk === "pharma") return PHARMA_QUIZ_BANK;
@@ -1984,17 +2216,24 @@ function getQuizBaseBank(){
 }
 
 function getQuizPool(){
-  const mode = state.quiz.poolMode || document.getElementById("quizPoolMode").value || "learned_unsolved";
+  const todayIso = getTodayStr();
+  const mode = state.quiz.poolMode || document.getElementById("quizPoolMode").value || "daily_today";
   const solved = new Set(state.quiz.solved || []);
   const again = new Set(state.quiz.again || []);
 
   let list = getQuizBaseBank();
-  if(mode === "learned_unsolved") list = list.filter(q => isQuizFromLearnedVL(q) && !solved.has(q.id));
-  else if(mode === "hot_learned") list = list.filter(q => isQuizFromLearnedVL(q) && q.isHot && !solved.has(q.id));
-  else if(mode === "learned_all") list = list.filter(q => isQuizFromLearnedVL(q));
-  else if(mode === "unsolved") list = list.filter(q => !solved.has(q.id));
-  else if(mode === "diff") list = list.filter(q => !!q.diff);
-  else if(mode === "review") list = list.filter(q => again.has(q.id));
+  if(mode === "daily_today"){
+    const dueRetries = list.filter(q => isQuizDueRetry(q, todayIso));
+    if(dueRetries.length) return dueRetries;
+    return list.filter(q => isQuizFromLearnedVL(q) && !solved.has(q.id) && !again.has(q.id));
+  }
+  if(mode === "due_retry") return list.filter(q => isQuizDueRetry(q, todayIso));
+  if(mode === "learned_unsolved") return list.filter(q => isQuizFromLearnedVL(q) && !solved.has(q.id));
+  if(mode === "hot_learned") return list.filter(q => isQuizFromLearnedVL(q) && q.isHot && !solved.has(q.id));
+  if(mode === "learned_all") return list.filter(q => isQuizFromLearnedVL(q));
+  if(mode === "unsolved") return list.filter(q => !solved.has(q.id));
+  if(mode === "diff") return list.filter(q => !!q.diff);
+  if(mode === "review") return list.filter(q => again.has(q.id));
   return list;
 }
 
@@ -2013,27 +2252,74 @@ function pickNextQuizQuestion(excludeId){
     return;
   }
   const cand = pool.length > 1 ? pool.filter(q => q.id !== excludeId) : pool;
-  const chosen = cand[Math.floor(Math.random() * cand.length)];
+  // Im Tages-Dosis-Modus: falls noch keine Vortags-Fehler, leicht Hotspots bevorzugen (aber gemischt)
+  const mode = state.quiz.poolMode || "daily_today";
+  let chosen;
+  if(mode === "daily_today"){
+    const hotCand = cand.filter(q => q.isHot);
+    const pickFrom = (hotCand.length && Math.random() < 0.7) ? hotCand : cand;
+    chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+  } else {
+    chosen = cand[Math.floor(Math.random() * cand.length)];
+  }
   state.quiz.currentId = chosen.id;
   saveState();
   renderQuiz();
 }
 
+function openDailyMcSession(onlyRetry){
+  switchTab("axo");
+  document.getElementById("quizBlockFilter").value = "all";
+  state.quiz.poolMode = onlyRetry ? "due_retry" : "daily_today";
+  document.getElementById("quizPoolMode").value = state.quiz.poolMode;
+  pickNextQuizQuestion(null);
+  const box = document.getElementById("quizCardBox");
+  if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function openVlQuizQuestion(vlId){
+  const todayIso = getTodayStr();
+  const qs = QUIZ_BANK.filter(q => q.vlId === vlId);
+  if(!qs.length) return;
+  const again = new Set(state.quiz.again || []);
+  const solved = new Set(state.quiz.solved || []);
+  const target = qs.find(q => isQuizDueRetry(q, todayIso))
+    || qs.find(q => again.has(q.id))
+    || qs.find(q => !solved.has(q.id))
+    || qs[0];
+  switchTab("axo");
+  document.getElementById("quizBlockFilter").value = target.b;
+  state.quiz.poolMode = "all";
+  document.getElementById("quizPoolMode").value = "all";
+  resetQuizInteraction();
+  state.quiz.currentId = target.id;
+  saveState();
+  renderQuiz();
+  const box = document.getElementById("quizCardBox");
+  if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
 function openPauseQuizSprint(){
   switchTab("axo");
   state.quiz.sprintLeft = 3;
-  const curMode = state.quiz.poolMode || "learned_unsolved";
-  if(curMode === "learned_all" || curMode === "all") state.quiz.poolMode = "learned_unsolved";
+  const curMode = state.quiz.poolMode || "daily_today";
+  if(curMode === "learned_all" || curMode === "all") state.quiz.poolMode = "daily_today";
   document.getElementById("quizPoolMode").value = state.quiz.poolMode;
   pickNextQuizQuestion(state.quiz.currentId);
   const box = document.getElementById("quizCardBox");
   if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
 }
 
+function fmtShortIso(iso){
+  if(!iso || iso.length < 10) return "";
+  return iso.slice(8,10) + "." + iso.slice(5,7) + ".";
+}
+
 function renderQuiz(){
+  const todayIso = getTodayStr();
   const qState = state.quiz;
   const modeSel = document.getElementById("quizPoolMode");
-  if(!qState.poolMode) qState.poolMode = "learned_unsolved";
+  if(!qState.poolMode) qState.poolMode = "daily_today";
   if(modeSel.value !== qState.poolMode) modeSel.value = qState.poolMode;
 
   const blk = document.getElementById("quizBlockFilter").value;
@@ -2049,7 +2335,7 @@ function renderQuiz(){
   const leftCnt = Math.max(0, total - doneCnt);
   const unlockedList = statBank.filter(isQuizFromLearnedVL);
   const unlockedDone = unlockedList.filter(q => solvedSet.has(q.id)).length;
-  const isLearnedMode = (qState.poolMode === "learned_unsolved" || qState.poolMode === "learned_all" || qState.poolMode === "hot_learned");
+  const isLearnedMode = (qState.poolMode === "daily_today" || qState.poolMode === "learned_unsolved" || qState.poolMode === "learned_all" || qState.poolMode === "hot_learned");
 
   const pct = (isLearnedMode && !isPharmaView)
     ? (unlockedList.length ? Math.round((unlockedDone / unlockedList.length) * 100) : 0)
@@ -2062,6 +2348,28 @@ function renderQuiz(){
     : ("🎓 " + unlockedDone + " / " + unlockedList.length + " aus gelernten VLs");
   document.getElementById("quizStreakPill").textContent = "🔥 Serie: " + (qState.streak || 0);
   document.getElementById("quizProgressBar").style.width = pct + "%";
+
+  // Live Daily-Quota Strip inside Quiz Card
+  const mc = calcMcPlan();
+  const tLog = mc.todayLog;
+  const tAcc = tLog.done > 0 ? Math.round((tLog.right / tLog.done) * 100) : null;
+  const dailyDone = mc.todaySollTotal > 0 && mc.remToday === 0;
+  const stripEl = document.getElementById("quizDailyStrip");
+  if(stripEl){
+    stripEl.className = "quiz-daily-strip" + (dailyDone ? " done" : "");
+    stripEl.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <strong>${dailyDone ? "🎉 Tages-Dosis erfüllt!" : "📅 Tages-Dosis Heute:"}</strong>
+        <span class="pill ${dailyDone?'pill-green':'pill-blue'}" style="padding:2px 8px;font-size:11px">${mc.todayUniqueDone} / ${mc.todaySollTotal} erledigt</span>
+        ${mc.remRevToday > 0 ? `<span class="pill pill-red" style="padding:2px 8px;font-size:11px">🔁 ${mc.remRevToday} Vortag fällig</span>` : `<span class="pill pill-green" style="padding:2px 8px;font-size:11px">🔁 Vortag erledigt ✓</span>`}
+        ${mc.remNewToday > 0 ? `<span class="pill pill-amber" style="padding:2px 8px;font-size:11px">🆕 noch ${mc.remNewToday} neu${mc.unseenLearned.length < mc.remNewToday ? " (" + mc.unseenLearned.length + " aus gel. VLs)" : ""}</span>` : ""}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        ${tAcc !== null ? `<span class="pill ${tAcc>=75?'pill-green':(tAcc>=60?'pill-amber':'pill-red')}" style="padding:2px 8px;font-size:11px">🎯 Heute: ${tLog.right}/${tLog.done} (${tAcc}%)</span>` : ""}
+        ${mc.tomorrowRetryList.length > 0 ? `<span class="pill pill-purple" style="padding:2px 8px;font-size:11px" title="Heute falsch/gemerkt — erscheint morgen automatisch zuerst in der Tages-Dosis">🔜 Morgen: +${mc.tomorrowRetryList.length}</span>` : ""}
+      </div>
+    `;
+  }
 
   const spBanner = document.getElementById("quizSprintBanner");
   if(qState.sprintLeft > 0){
@@ -2086,15 +2394,21 @@ function renderQuiz(){
   const againBtn = document.getElementById("quizAgainBtn");
 
   if(!cur){
-    const emptyMsg = qState.poolMode === "learned_unsolved"
-      ? "Alle MC-Altfragen aus deinen bisher gelernten VLs in diesem Fach sind gemeistert! Wechsle auf «🎓 Alle aus gelernten VLs (mischen)» zum Wiederholen oder lerne neue VLs."
-      : (qState.poolMode === "hot_learned"
-        ? "Alle Dauerbrenner-Fragen (≥3× AP) aus deinen gelernten VLs in diesem Fach sind bereits gewusst!"
-        : (qState.poolMode === "review"
-          ? "Keine gemerkten Fragen («Nochmal merken») in diesem Filter!"
-          : (qState.poolMode === "learned_all"
-            ? "In diesem Fach ist noch keine VL mit Altfragen als «Gelernt» abgehakt. Wähle «Alle Lernplan-Fächer» oder hake zuerst VLs ab."
-            : "Alle Fragen in diesem Filter sind bereits gemeistert! Wechsle den Filter oder klicke auf Reset.")));
+    const emptyMsg = qState.poolMode === "daily_today"
+      ? (mc.unseenAll.length === 0 && mc.dueRetryList.length === 0
+          ? "🎉 Unglaublich! Du hast ALLE 323 Lernplan-Altfragen durchgegangen und gemeistert!"
+          : "🎓 Stark! Du hast alle fälligen Vortags-Fehler und alle MC-Altfragen deiner bisher gelernten VLs durchgegangen! Sobald du neue VLs lernst, schalten sich hier automatisch die nächsten MC-Fragen frei.")
+      : (qState.poolMode === "due_retry"
+        ? "🎉 Keine fälligen Vortags-Fehler mehr offen! Wechsle auf «📅 Tages-Dosis» für neue Altfragen."
+        : (qState.poolMode === "learned_unsolved"
+          ? "Alle MC-Altfragen aus deinen bisher gelernten VLs in diesem Fach sind gemeistert! Wechsle auf «🎓 Alle aus gelernten VLs (mischen)» zum Wiederholen oder lerne neue VLs."
+          : (qState.poolMode === "hot_learned"
+            ? "Alle Dauerbrenner-Fragen (≥3× AP) aus deinen gelernten VLs in diesem Fach sind bereits gewusst!"
+            : (qState.poolMode === "review"
+              ? "Keine gemerkten Fragen («Nochmal merken») in diesem Filter!"
+              : (qState.poolMode === "learned_all"
+                ? "In diesem Fach ist noch keine VL mit Altfragen als «Gelernt» abgehakt. Wähle «Alle Lernplan-Fächer» oder hake zuerst VLs ab."
+                : "Alle Fragen in diesem Filter sind bereits gemeistert! Wechsle den Filter oder klicke auf Reset.")))));
     document.getElementById("quizMetaTags").innerHTML = `<span class="pill pill-green">🎉 Filter leer / gemeistert</span>`;
     document.getElementById("quizIndexHint").textContent = "";
     vlBar.style.display = "none";
@@ -2110,16 +2424,26 @@ function renderQuiz(){
 
   const isSolved = solvedSet.has(cur.id);
   const isAgain = againSet.has(cur.id);
+  const isDueRetry = isQuizDueRetry(cur, todayIso);
+  const wrongDate = (qState.wrongOn || {})[cur.id];
   const vlLearned = isQuizFromLearnedVL(cur);
   const typeCls = cur.t === "A-" ? "t-neg" : (cur.t === "Kprim" ? "t-kprim" : (cur.t === "Long-Menu" ? "t-lm" : ""));
   const hasOpts = Array.isArray(cur.opts) && cur.opts.length > 0;
+
+  const statusTag = isDueRetry
+    ? `<span class="pill pill-red" style="padding:2px 8px;font-size:10.5px">🔁 Wiederholung vom ${wrongDate ? fmtShortIso(wrongDate) : "Vortag"}</span>`
+    : (isSolved
+        ? `<span class="pill pill-green" style="padding:2px 7px;font-size:10.5px">✓ Gewusst</span>`
+        : (isAgain
+            ? `<span class="pill pill-amber" style="padding:2px 7px;font-size:10.5px">🔜 Morgen fällig</span>`
+            : `<span class="pill pill-muted" style="padding:2px 7px;font-size:10.5px">Neu</span>`));
 
   document.getElementById("quizMetaTags").innerHTML = `
     <span class="pill pill-blue" style="padding:2px 8px;font-size:11px">${esc(cur.sub)}</span>
     <span class="ap-q-yr">📅 ${esc(cur.y)}</span>
     <span class="ap-q-type ${typeCls}">${esc(cur.t)}</span>
     ${renderApSourcePill(cur)}
-    ${isSolved ? `<span class="pill pill-green" style="padding:2px 7px;font-size:10.5px">✓ Gewusst</span>` : (isAgain ? `<span class="pill pill-amber" style="padding:2px 7px;font-size:10.5px">🔁 Gemerkt</span>` : `<span class="pill pill-muted" style="padding:2px 7px;font-size:10.5px">Neu</span>`)}
+    ${statusTag}
   `;
   document.getElementById("quizIndexHint").textContent = pool.length + " im Filter";
 
@@ -2140,7 +2464,7 @@ function renderQuiz(){
 
   // Render interactive MC options identical to MC Quiz / VL-Liste
   let optsHtml = "";
-  let autoVerdict = null; // true = answered fully right, false = wrong/partial
+  let autoVerdict = null;
   if(hasOpts && cur.t === "Kprim" && Array.isArray(cur.corr)){
     const totalSt = cur.opts.length;
     const pickedCnt = Object.keys(quizPickedKprim).length;
@@ -2221,7 +2545,6 @@ function renderQuiz(){
   }
   optsArea.innerHTML = optsHtml;
 
-  // Solution area: MC!=Anki diff box + Prüfungsantwort + Erklärung + klickbare Links
   if(quizRevealed){
     solArea.innerHTML = `
       ${renderApDiffBox(cur)}
@@ -2240,34 +2563,85 @@ function renderQuiz(){
   revBtn.style.display = quizRevealed ? "none" : "inline-flex";
   knowBtn.style.display = quizRevealed ? "inline-flex" : "none";
   againBtn.style.display = quizRevealed ? "inline-flex" : "none";
+  againBtn.textContent = "🔁 Nicht gewusst → morgen wiederholen (+2 XP)";
   knowBtn.classList.toggle("btn-rec-pulse", quizRevealed && autoVerdict === true);
   againBtn.classList.toggle("btn-rec-pulse", quizRevealed && autoVerdict === false);
 }
 
-function answerQuiz(knewIt){
-  const id = state.quiz.currentId;
+function recordMcAnswer(id, knewIt, fromQuizCard){
   if(!id) return;
   const qObj = ALL_QUIZ_BANK.find(x => x.id === id);
   if(!qObj) return;
+  const todayIso = getTodayStr();
+  if(!state.quiz.wrongOn || typeof state.quiz.wrongOn !== "object") state.quiz.wrongOn = {};
+  if(!state.quiz.dailyLog || typeof state.quiz.dailyLog !== "object") state.quiz.dailyLog = {};
+  if(!Array.isArray(state.quiz.history)) state.quiz.history = [];
+
+  const wasSolvedBefore = state.quiz.solved.includes(id);
+  const wasDueRetry = isQuizDueRetry(qObj, todayIso);
+  const wasInAgain = state.quiz.again.includes(id);
+
+  const mcBefore = calcMcPlan();
 
   if(knewIt){
     if(!state.quiz.solved.includes(id)) state.quiz.solved.push(id);
     state.quiz.again = state.quiz.again.filter(x => x !== id);
+    delete state.quiz.wrongOn[id];
     state.quiz.streak = (state.quiz.streak || 0) + 1;
     state.quiz.bestStreak = Math.max(state.quiz.bestStreak || 0, state.quiz.streak);
     state.axo.coins += 10;
     state.axo.xp += 15;
-    state.axo.speech = "Stark gewusst! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP)!";
+    state.axo.speech = wasDueRetry
+      ? ("🔁 Vortags-Fehler geknackt! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP)!")
+      : ("Stark gewusst! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP)!");
     celebrateUntil = Date.now() + 1800;
   } else {
     if(!state.quiz.again.includes(id)) state.quiz.again.push(id);
     state.quiz.solved = state.quiz.solved.filter(x => x !== id);
+    state.quiz.wrongOn[id] = todayIso; // automatisch am nächsten Lerntag fällig!
     state.quiz.streak = 0;
     state.axo.xp += 2;
-    state.axo.speech = "Kein Problem — genau dafür ist die Pause da! Ich frage dich das bald nochmal.";
+    state.axo.speech = "Kein Problem — ist automatisch für morgen in deiner Tages-Dosis eingeplant!";
   }
 
-  if(state.quiz.sprintLeft > 0){
+  // Update dailyLog for today (04:00-Uhr-Lerntag)
+  if(!state.quiz.dailyLog[todayIso]){
+    state.quiz.dailyLog[todayIso] = {done:0, right:0, wrong:0, newIds:[], revIds:[]};
+  }
+  const dlog = state.quiz.dailyLog[todayIso];
+  if(!Array.isArray(dlog.newIds)) dlog.newIds = [];
+  if(!Array.isArray(dlog.revIds)) dlog.revIds = [];
+  dlog.done = (Number(dlog.done) || 0) + 1;
+  if(knewIt) dlog.right = (Number(dlog.right) || 0) + 1;
+  else dlog.wrong = (Number(dlog.wrong) || 0) + 1;
+
+  if(MAIN_QUIZ_IDS.has(id)){
+    if(wasDueRetry){
+      if(!dlog.revIds.includes(id)) dlog.revIds.push(id);
+    } else if(!wasSolvedBefore && !wasInAgain){
+      if(!dlog.newIds.includes(id)) dlog.newIds.push(id);
+    } else if(!dlog.newIds.includes(id) && !dlog.revIds.includes(id)){
+      // Already solved/seen earlier and re-practiced today -> count as new only if it wasn't already counted
+      if(!wasSolvedBefore) dlog.newIds.push(id);
+    }
+  }
+
+  // Append to attempt history for rich statistics
+  state.quiz.history.push({
+    ts: Date.now(),
+    d: todayIso,
+    id: qObj.id,
+    vlId: qObj.vlId,
+    b: qObj.b,
+    t: qObj.t,
+    ok: !!knewIt,
+    retry: !!wasDueRetry
+  });
+  if(state.quiz.history.length > 2500){
+    state.quiz.history = state.quiz.history.slice(-2500);
+  }
+
+  if(fromQuizCard && state.quiz.sprintLeft > 0){
     state.quiz.sprintLeft--;
     if(state.quiz.sprintLeft === 0){
       state.axo.coins += 25;
@@ -2277,10 +2651,29 @@ function answerQuiz(knewIt){
     }
   }
 
+  // Celebrate when daily MC quota is freshly completed!
+  const mcAfter = calcMcPlan();
+  if(mcBefore.remToday > 0 && mcAfter.remToday === 0 && mcAfter.todaySollTotal > 0){
+    state.axo.coins += 20;
+    state.axo.xp += 25;
+    state.axo.speech = "🎉 Tages-Altfragen komplett erledigt! +20 💊 & +25 XP Bonus!";
+    showToast("🎉 Tages-Altfragen erledigt (" + mcAfter.todayUniqueDone + "/" + mcAfter.todaySollTotal + ")! +20 💊 Bonus!", false);
+  }
+
   saveState();
-  pickNextQuizQuestion(id);
-  renderAxo();
+  if(fromQuizCard){
+    pickNextQuizQuestion(id);
+    renderAxo();
+  } else {
+    renderAxo();
+  }
   renderKPIs();
+  renderSchedule();
+  renderStats();
+}
+
+function answerQuiz(knewIt){
+  recordMcAnswer(state.quiz.currentId, knewIt, true);
 }
 
 /* ====== DR. AXO LEVELS & CLASSIC SVG ====== */
@@ -2392,7 +2785,7 @@ function renderKPIs(){
     <div class="kpi">
       <div class="kpi-lbl">Geschätzte Lernzeit (auto)</div>
       <div class="kpi-val" style="color:var(--teal)">${fmtHours(s.totalHoursNeeded)}</div>
-      <div class="kpi-sub">ca. <strong>${fmtHours(s.hoursPerFull)} / Volltag</strong> · High-Yield-Quiz: ${qLeft} offen</div>
+      <div class="kpi-sub">ca. <strong>${fmtHours(s.hoursPerFull)} / Volltag</strong> · 🎯 MC Heute: <strong>${s.mc.todayUniqueDone}/${s.mc.todaySollTotal}</strong>${s.mc.remRevToday ? ` (🔁 ${s.mc.remRevToday} Vortag)` : ""}</div>
       <div class="bar"><div style="width:${Math.min(100, Math.round((s.hoursPerFull / 10) * 100))}%;background:var(--teal)"></div></div>
     </div>
     <div class="kpi">
@@ -2406,14 +2799,17 @@ function renderKPIs(){
 
 function renderCockpit(){
   const s = calcSchedule();
+  const mc = s.mc;
   const pace = calcPace();
   const activeDay = getActivePlanDay();
   const dayIdx = state.days.indexOf(activeDay);
-  const dp = s.dayPlan[dayIdx] || {sollB:145, sollG:145, estH:8.0};
+  const dp = s.dayPlan[dayIdx] || {sollB:145, sollG:145, sollMc:24, estH:8.0};
 
   const remB = Math.max(0, dp.sollB - (Number(activeDay.b)||0));
   const remG = Math.max(0, dp.sollG - (Number(activeDay.g)||0));
-  const remH = (remB / pace.blueKph) + (remG / pace.greenKph);
+  const remMc = (activeDay.d === mc.todayIso) ? mc.remToday : (dp.sollMc || 0);
+  const remMcH = (remMc * MC_SEC_PER_Q) / 3600;
+  const remH = (remB / pace.blueKph) + (remG / pace.greenKph) + remMcH;
 
   document.getElementById("faStartIn").value = state.faStart || "09:00";
   document.getElementById("faBreakIn").value = state.faBreak != null ? state.faBreak : 45;
@@ -2425,10 +2821,11 @@ function renderCockpit(){
   const endStr = String(endH).padStart(2,"0") + ":" + String(endM).padStart(2,"0");
 
   document.getElementById("faTime").textContent = remH <= 0.02 ? "🎉 Tagesziel erreicht!" : ("ca. " + endStr + " Uhr" + (totalMin >= 1440 ? " 🌙" : ""));
-  document.getElementById("faDetail").textContent = activeDay.lbl + ": noch " + fmtNum(remB) + " Blau + " + fmtNum(remG) + " Grün = ~" + fmtHours(remH) + " Netto + " + (state.faBreak||0) + "m Pause";
+  document.getElementById("faDetail").textContent = activeDay.lbl + ": noch " + fmtNum(remB) + " Blau + " + fmtNum(remG) + " Grün" + (remMc > 0 ? " + " + remMc + " MC" : "") + " = ~" + fmtHours(remH) + " Netto + " + (state.faBreak||0) + "m Pause";
   document.getElementById("faSpeedPills").innerHTML = `
     <span class="pill pill-blue">🔵 ${fmtNum(pace.blueKph)} K/h</span>
     <span class="pill pill-green">🟢 ${fmtNum(pace.greenKph)} K/h</span>
+    <span class="pill pill-amber">🎯 MC: ${mc.todayUniqueDone}/${mc.todaySollTotal}</span>
   `;
 
   const btn = document.getElementById("cockpitOrderBtn");
@@ -2469,14 +2866,46 @@ function renderCockpit(){
       </div>
     </div>`;
   }).join("") : `<p style="color:var(--green);font-weight:700;padding:12px">🎉 Alle neuen VLs sind bereits gelernt!</p>`;
+
+  const mcBox = document.getElementById("cockpitMcBox");
+  if(mcBox){
+    const isDone = mc.todaySollTotal > 0 && mc.remToday === 0;
+    const pctMc = mc.todaySollTotal > 0 ? Math.min(100, Math.round((mc.todayUniqueDone / mc.todaySollTotal) * 100)) : 100;
+    const tLog = mc.todayLog;
+    const tAcc = tLog.done > 0 ? Math.round((tLog.right / tLog.done) * 100) : null;
+    const estMin = Math.max(0, Math.round((mc.remToday * MC_SEC_PER_Q) / 60));
+    mcBox.className = "mc-daily-box" + (isDone ? " is-done" : "");
+    mcBox.innerHTML = `
+      <div class="mc-daily-main">
+        <div class="mc-daily-title">
+          <span>${isDone ? "🎉 Tages-Altfragen geschafft!" : "🎯 Tages-Altfragen (dynamisch bis 12.01.)"}</span>
+          <span class="pill ${isDone?'pill-green':'pill-blue'}" style="font-size:11.5px">${mc.todayUniqueDone} / ${mc.todaySollTotal} erledigt${!isDone && estMin > 0 ? " (~" + estMin + " Min)" : ""}</span>
+          ${tAcc !== null ? `<span class="pill ${tAcc>=75?'pill-green':(tAcc>=60?'pill-amber':'pill-red')}" style="font-size:11.5px">Quote heute: ${tLog.right}/${tLog.done} (${tAcc}%)</span>` : ""}
+        </div>
+        <div class="mc-daily-pills">
+          <span class="pill ${mc.remRevToday>0?'pill-red':'pill-green'}" style="font-size:11px">🔁 Vortags-Wiederholung: ${mc.remRevToday > 0 ? mc.remRevToday + " fällig" : "erledigt ✓"}</span>
+          <span class="pill pill-amber" style="font-size:11px">🆕 Neue aus gelernten VLs: noch ${mc.remNewToday} (${mc.unseenLearned.length} verfügbar)</span>
+          <span class="pill pill-purple" style="font-size:11px">📚 Gesamt: ${mc.solvedCnt}/${mc.totalMain} gewusst (${mc.learnedSolvedCnt}/${mc.learnedTotal} gel. VLs)</span>
+          ${mc.tomorrowRetryList.length > 0 ? `<span class="pill pill-muted" style="font-size:11px">🔜 Morgen automatisch: +${mc.tomorrowRetryList.length}</span>` : ""}
+        </div>
+        <div class="bar" style="margin-top:7px"><div style="width:${pctMc}%;background:${isDone?'var(--green)':'linear-gradient(90deg,var(--amber),var(--primary))'}"></div></div>
+      </div>
+      <div class="mc-daily-actions">
+        ${mc.remRevToday > 0 ? `<button type="button" class="btn btn-sm btn-amber" id="cockpitRetryMcBtn">🔁 Vortags-Fehler (${mc.remRevToday})</button>` : ""}
+        <button type="button" class="btn btn-primary" id="cockpitStartMcBtn">${isDone ? "🎯 Bonus-Altfragen üben" : "🎯 Tages-Altfragen starten (" + mc.remToday + ")"}</button>
+      </div>
+    `;
+  }
 }
 
 function renderSchedule(){
   renderCockpit();
   const s = calcSchedule();
+  const mc = s.mc;
   document.getElementById("planBlauInfo").textContent = "Blau-Rest (VL-Liste): " + fmtNum(s.remBlau) + " (~" + fmtHours(s.blauHoursNeeded) + ")";
   const vlTotS = calcVlTotals();
   document.getElementById("planGruenInfo").textContent = "Grün-Rest (gesamt): " + fmtNum(s.remGruen) + " (~" + fmtHours(s.gruenHoursNeeded) + ")" + (vlTotS.hardRepExtra ? " · +" + fmtNum(vlTotS.hardRepExtra) + " 2× Rep." : "") + (vlTotS.skipRevSaved ? " · −" + fmtNum(vlTotS.skipRevSaved) + " Nur ZF" : "");
+  document.getElementById("planMcInfo").textContent = "🎯 Altfragen: " + mc.solvedCnt + "/" + mc.totalMain + " (~" + mc.mcNewPerFull + "/Volltag" + (mc.remRevToday ? " · 🔁 " + mc.remRevToday + " Vortag" : "") + (mc.tomorrowRetryList.length ? " · 🔜 " + mc.tomorrowRetryList.length + " morgen" : "") + ")";
   document.getElementById("planHoursInfo").textContent = "Ø Volltag: ~" + fmtHours(s.hoursPerFull);
   const todayIso = getTodayStr();
 
@@ -2497,14 +2926,41 @@ function renderSchedule(){
       ? `<span class="pill ${dp.estH <= 6.5 ? 'pill-green' : (dp.estH <= 8.5 ? 'pill-amber' : 'pill-red')}">${fmtHours(dp.estH)}</span>`
       : "—";
 
+    // Soll MC cell
+    let sollMcHtml = "—";
+    if(dp.sollMc > 0){
+      const revPill = dp.sollMcRev > 0
+        ? (isToday
+            ? ` <span class="pill pill-red" style="padding:1px 6px;font-size:10.5px" title="Wiederholungen vom Vortag">🔁+${dp.sollMcRev}</span>`
+            : ` <span class="pill pill-amber" style="padding:1px 6px;font-size:10.5px" title="Heute falsch/gemerkt → morgen automatisch eingeplant">🔜+${dp.sollMcRev}</span>`)
+        : "";
+      sollMcHtml = `<span style="font-weight:800;color:var(--amber)">${dp.sollMcNew}</span>${revPill}`;
+    }
+
+    // MC erledigt cell
+    const mlog = dp.mcLog || {done:0, right:0, wrong:0, newIds:[], revIds:[]};
+    const dayUniq = (mlog.newIds.filter(id => MAIN_QUIZ_IDS.has(id)).length) + (mlog.revIds.filter(id => MAIN_QUIZ_IDS.has(id)).length);
+    const dayAcc = mlog.done > 0 ? Math.round((mlog.right / mlog.done) * 100) : null;
+    let doneMcHtml = "—";
+    if(isToday && !isExam){
+      const okAll = dp.sollMc > 0 && mc.remToday === 0;
+      const cls = okAll ? "pill-green" : (dayUniq > 0 ? "pill-blue" : "pill-amber");
+      doneMcHtml = `<button type="button" class="sched-mc-btn" data-open-daily-mc="1" title="Tages-Altfragen öffnen"><span class="pill ${cls}" style="padding:2px 8px;font-size:11px">${dayUniq}/${dp.sollMc}${dayAcc !== null ? " · " + dayAcc + "%" : " →"}</span></button>`;
+    } else if(mlog.done > 0){
+      const cls = dayAcc >= 75 ? "pill-green" : (dayAcc >= 60 ? "pill-amber" : "pill-red");
+      doneMcHtml = `<span class="pill ${cls}" style="padding:2px 8px;font-size:11px" title="${mlog.right} gewusst / ${mlog.wrong} falsch">${mlog.done} · ${dayAcc}%</span>`;
+    }
+
     return `<tr class="${trCls}">
       <td style="white-space:nowrap;font-weight:700">${esc(d.lbl)}${isToday?(isLateNightSession()?' <span class="pill pill-purple" style="margin-left:3px" title="Neuer Tag startet erst um 04:00 Uhr (wie Anki)">Heute 🌙 bis 04:00</span>':' <span class="pill pill-blue" style="margin-left:3px">Heute</span>'):''}</td>
       <td>${typeHtml}</td>
       <td style="font-weight:700;color:var(--primary)">${dp.sollB ? fmtNum(dp.sollB) : "—"}</td>
       <td style="font-weight:700;color:var(--green)">${dp.sollG ? fmtNum(dp.sollG) : "—"}</td>
+      <td style="white-space:nowrap">${sollMcHtml}</td>
       <td>${timeBadge}</td>
       <td>${isExam ? "—" : `<input type="number" min="0" class="num-in" data-day-b="${idx}" value="${d.b||0}">`}</td>
       <td>${isExam ? "—" : `<input type="number" min="0" class="num-in" data-day-g="${idx}" value="${d.g||0}">`}</td>
+      <td style="white-space:nowrap">${doneMcHtml}</td>
       <td style="font-size:12.5px">${esc(d.focus)}</td>
     </tr>`;
   }).join("");
@@ -2860,6 +3316,193 @@ function renderStats(){
       <td><button class="btn btn-sm" data-del-session="${esc(ss.id)}">🗑️</button></td>
     </tr>`;
   }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px">Noch keine VL-Timer-Sessions gemessen — klicke im Tagesplan oder in der VL-Liste auf <strong>⏱️ Lernen</strong> oder <strong>⏱️ Rep.</strong>!</td></tr>`;
+
+  renderMcStats();
+}
+
+function renderMcStats(){
+  const mc = calcMcPlan();
+  const qState = state.quiz || {};
+  const hist = Array.isArray(qState.history) ? qState.history : [];
+  const mainHist = hist.filter(h => MAIN_QUIZ_IDS.has(h.id));
+  const solvedSet = new Set((qState.solved || []).filter(id => ALL_QUIZ_IDS.has(id)));
+  const againSet = new Set((qState.again || []).filter(id => ALL_QUIZ_IDS.has(id)));
+
+  const totalAtt = mainHist.length;
+  const totalRight = mainHist.filter(h => h.ok).length;
+  const overallAcc = totalAtt > 0 ? Math.round((totalRight / totalAtt) * 100) : null;
+
+  const firstAtt = mainHist.filter(h => !h.retry);
+  const firstRight = firstAtt.filter(h => h.ok).length;
+  const firstAcc = firstAtt.length > 0 ? Math.round((firstRight / firstAtt.length) * 100) : null;
+
+  const retryAtt = mainHist.filter(h => h.retry);
+  const retryRight = retryAtt.filter(h => h.ok).length;
+  const retryAcc = retryAtt.length > 0 ? Math.round((retryRight / retryAtt.length) * 100) : null;
+
+  const covPct = mc.totalMain > 0 ? Math.round((mc.solvedCnt / mc.totalMain) * 100) : 0;
+  const accColor = overallAcc === null ? "var(--muted)" : (overallAcc >= 75 ? "var(--green)" : (overallAcc >= 60 ? "var(--amber)" : "var(--red)"));
+  const tLog = mc.todayLog;
+  const tAcc = tLog.done > 0 ? Math.round((tLog.right / tLog.done) * 100) : null;
+
+  // Hochrechnung aus echter MC-Trefferquote (gewichtet für 141 Lernplan-Pkt. + konservativ ~3 Pharma-Ratepkt.)
+  const mcEstPts = (totalAtt >= 5 && overallAcc !== null) ? Math.round((overallAcc / 100) * 141 + 3) : null;
+
+  document.getElementById("mcStatKpis").innerHTML = `
+    <div class="mc-stat-box">
+      <div class="mc-stat-lbl">✅ Abdeckung (Lernplan)</div>
+      <div class="mc-stat-val" style="color:var(--primary)">${mc.solvedCnt} / ${mc.totalMain} <span style="font-size:13px;font-weight:700">(${covPct}%)</span></div>
+      <div class="mc-stat-sub">Gelernte VLs: <strong>${mc.learnedSolvedCnt} / ${mc.learnedTotal}</strong> gewusst · ${mc.unseenLearned.length} offen</div>
+      <div class="mc-mini-bar"><div style="width:${covPct}%;background:var(--primary)"></div></div>
+    </div>
+    <div class="mc-stat-box">
+      <div class="mc-stat-lbl">🎯 Trefferquote gesamt</div>
+      <div class="mc-stat-val" style="color:${accColor}">${overallAcc !== null ? overallAcc + "%" : "—"} <span style="font-size:13px;font-weight:700;color:var(--muted)">(${totalRight}/${totalAtt})</span></div>
+      <div class="mc-stat-sub">Erstversuch: <strong>${firstAcc !== null ? firstAcc + "%" : "—"}</strong> · 🔁 Vortags-Rep.: <strong>${retryAcc !== null ? retryAcc + "%" : "—"}</strong></div>
+      <div class="mc-mini-bar"><div style="width:${overallAcc || 0}%;background:${accColor}"></div></div>
+    </div>
+    <div class="mc-stat-box">
+      <div class="mc-stat-lbl">📅 Tages-Dosis Heute</div>
+      <div class="mc-stat-val" style="color:${mc.remToday===0 && mc.todaySollTotal>0 ? 'var(--green)' : 'var(--amber)'}">${mc.todayUniqueDone} / ${mc.todaySollTotal}</div>
+      <div class="mc-stat-sub">Heute-Quote: <strong>${tAcc !== null ? tLog.right + "/" + tLog.done + " (" + tAcc + "%)" : "—"}</strong> · 🔁 ${mc.remRevToday} offen · 🔜 ${mc.tomorrowRetryList.length} morgen</div>
+    </div>
+    <div class="mc-stat-box">
+      <div class="mc-stat-lbl">🔥 Serie &amp; MC-Realitätscheck</div>
+      <div class="mc-stat-val" style="color:var(--purple)">${qState.streak || 0} <span style="font-size:13px;font-weight:700;color:var(--muted)">(Best: ${qState.bestStreak || 0})</span></div>
+      <div class="mc-stat-sub">${mcEstPts !== null ? `Bei ${overallAcc}% Quote ≈ <strong>~${mcEstPts} / 150 Pkt.</strong>` : "Ab 5 gewerteten Fragen folgt die MC-Hochrechnung"}</div>
+    </div>
+  `;
+
+  // 1. Block-Tabelle
+  const blockDefs = [
+    {k:"neuro", lbl:"🧠 Neuro & Sinne", bank: QUIZ_BANK.filter(q => q.b === "neuro")},
+    {k:"per", lbl:"⚖️ Psyche, Ethik & Recht", bank: QUIZ_BANK.filter(q => q.b === "per")},
+    {k:"repro", lbl:"🤰 Reproduktion", bank: QUIZ_BANK.filter(q => q.b === "repro")},
+    {k:"ph", lbl:"🌍 Public Health", bank: QUIZ_BANK.filter(q => q.b === "ph")}
+  ];
+  const pharmaHist = hist.filter(h => h.b === "pharma");
+  const pharmaSolved = PHARMA_QUIZ_BANK.filter(q => solvedSet.has(q.id)).length;
+  if(pharmaHist.length > 0 || pharmaSolved > 0){
+    blockDefs.push({k:"pharma", lbl:"💊 Pharma (Bonus)", bank: PHARMA_QUIZ_BANK, isBonus:true});
+  }
+
+  const renderBlockRow = (lbl, bank, hArr, bold) => {
+    const tot = bank.length;
+    const sol = bank.filter(q => solvedSet.has(q.id)).length;
+    const openLearned = bank.filter(q => isQuizFromLearnedVL(q) && !solvedSet.has(q.id)).length;
+    const att = hArr.length;
+    const ok = hArr.filter(h => h.ok).length;
+    const acc = att > 0 ? Math.round((ok / att) * 100) : null;
+    const col = acc === null ? "var(--muted)" : (acc >= 75 ? "var(--green)" : (acc >= 60 ? "var(--amber)" : "var(--red)"));
+    return `<tr style="${bold?'font-weight:800;background:var(--surface2)':''}">
+      <td>${lbl}</td>
+      <td><strong>${sol}</strong> / ${tot} <span style="font-size:11px;color:var(--muted)">(${tot?Math.round((sol/tot)*100):0}%)</span></td>
+      <td>${openLearned > 0 ? `<span class="pill pill-amber" style="padding:1px 7px;font-size:11px">${openLearned}</span>` : `<span class="pill pill-green" style="padding:1px 7px;font-size:11px">0 ✓</span>`}</td>
+      <td style="white-space:nowrap">${att ? (ok + " / " + att) : "—"}</td>
+      <td style="min-width:110px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <strong style="color:${col};min-width:36px">${acc !== null ? acc + "%" : "—"}</strong>
+          <div class="mc-mini-bar" style="flex:1;margin-top:0"><div style="width:${acc || 0}%;background:${col}"></div></div>
+        </div>
+      </td>
+    </tr>`;
+  };
+
+  let blkHtml = blockDefs.map(bd => renderBlockRow(bd.lbl, bd.bank, hist.filter(h => h.b === bd.k), false)).join("");
+  blkHtml += renderBlockRow("Σ Gesamt (Lernplan)", QUIZ_BANK, mainHist, true);
+  document.getElementById("mcStatBlockBody").innerHTML = blkHtml;
+
+  // 2. Fragetyp-Tabelle (+ MC != Anki Stolperfallen)
+  const typeDefs = [
+    {lbl:"✅ A+ (Richtige Antwort)", arr: mainHist.filter(h => h.t === "A+")},
+    {lbl:"🚫 A- (Falschaussage)", arr: mainHist.filter(h => h.t === "A-")},
+    {lbl:"➕➖ Kprim (+ / −)", arr: mainHist.filter(h => h.t === "Kprim")},
+    {lbl:"📝 Long-Menu", arr: mainHist.filter(h => h.t === "Long-Menu")},
+    {lbl:"⚠️ MC ≠ Anki / Hinweis", arr: mainHist.filter(h => { const q = ALL_QUIZ_BANK.find(x => x.id === h.id); return q && !!q.diff; })}
+  ];
+  let worstType = null;
+  document.getElementById("mcStatTypeBody").innerHTML = typeDefs.map(td => {
+    const att = td.arr.length;
+    const ok = td.arr.filter(h => h.ok).length;
+    const acc = att > 0 ? Math.round((ok / att) * 100) : null;
+    if(att >= 3 && acc !== null && (!worstType || acc < worstType.acc)){
+      worstType = {lbl: td.lbl, acc, att};
+    }
+    const col = acc === null ? "var(--muted)" : (acc >= 75 ? "var(--green)" : (acc >= 60 ? "var(--amber)" : "var(--red)"));
+    return `<tr>
+      <td style="font-weight:700">${td.lbl}</td>
+      <td style="white-space:nowrap">${att ? (ok + " / " + att) : "—"}</td>
+      <td style="min-width:120px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <strong style="color:${col};min-width:36px">${acc !== null ? acc + "%" : "—"}</strong>
+          <div class="mc-mini-bar" style="flex:1;margin-top:0"><div style="width:${acc || 0}%;background:${col}"></div></div>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+
+  const tipBox = document.getElementById("mcStatTipBox");
+  if(worstType && worstType.acc < 75){
+    tipBox.innerHTML = `💡 <strong>Grösster Punkte-Hebel:</strong> Bei <strong>${worstType.lbl}</strong> liegt deine Quote aktuell bei <strong>${worstType.acc}%</strong> (${worstType.att} Versuche) — hier lohnt sich genaues Wortlaut-Lesen!`;
+  } else if(totalAtt > 0){
+    tipBox.innerHTML = `✅ <strong>Stark!</strong> Alle bisher geübten Fragetypen liegen stabil im grünen Bereich.`;
+  } else {
+    tipBox.innerHTML = `💡 Sobald du Fragen im Dr.-Axo-Quiz oder in der VL-Liste wertest, siehst du hier sofort, ob dich z. B. <strong>A-</strong> oder <strong>Kprim</strong> am meisten Punkte kosten.`;
+  }
+
+  // 3. Tagesverlauf-Tabelle
+  const dayKeys = Object.keys(qState.dailyLog || {}).filter(k => (qState.dailyLog[k] && (Number(qState.dailyLog[k].done) || 0) > 0)).sort().reverse();
+  const dayLblMap = new Map(state.days.map(d => [d.d, d.lbl]));
+  document.getElementById("mcStatDailyBody").innerHTML = dayKeys.length ? dayKeys.map(dk => {
+    const dl = getDayMcLog(dk);
+    const acc = dl.done > 0 ? Math.round((dl.right / dl.done) * 100) : 0;
+    const col = acc >= 75 ? "pill-green" : (acc >= 60 ? "pill-amber" : "pill-red");
+    const revCnt = (dl.revIds || []).length;
+    return `<tr>
+      <td style="white-space:nowrap;font-weight:700">${esc(dayLblMap.get(dk) || fmtShortIso(dk))}${dk === mc.todayIso ? ' <span class="pill pill-blue" style="padding:1px 6px;font-size:10px">Heute</span>' : ''}</td>
+      <td><strong>${dl.done}</strong></td>
+      <td style="color:var(--green);font-weight:700">${dl.right}</td>
+      <td style="color:var(--red);font-weight:700">${dl.wrong}</td>
+      <td>${revCnt ? `<span class="pill pill-purple" style="padding:1px 6px;font-size:10.5px">🔁 ${revCnt}</span>` : "—"}</td>
+      <td><span class="pill ${col}" style="padding:1px 7px;font-size:11px">${acc}%</span></td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px">Noch keine MC-Altfragen im Tagesverlauf protokolliert — starte oben deine <strong>Tages-Altfragen</strong>!</td></tr>`;
+
+  // 4. Schwächste Vorlesungen / Fehler-Hotspots
+  const vlStats = new Map();
+  for(const h of mainHist){
+    if(!vlStats.has(h.vlId)) vlStats.set(h.vlId, {vlId:h.vlId, att:0, ok:0, wrong:0, openAgain:0});
+    const st = vlStats.get(h.vlId);
+    st.att++;
+    if(h.ok) st.ok++;
+    else st.wrong++;
+  }
+  for(const q of QUIZ_BANK){
+    if(againSet.has(q.id)){
+      if(!vlStats.has(q.vlId)) vlStats.set(q.vlId, {vlId:q.vlId, att:0, ok:0, wrong:0, openAgain:0});
+      vlStats.get(q.vlId).openAgain++;
+    }
+  }
+  const weakList = Array.from(vlStats.values())
+    .filter(x => x.openAgain > 0 || x.wrong > 0)
+    .sort((a,b) => (b.openAgain - a.openAgain) || (b.wrong - a.wrong) || ((a.ok/Math.max(1,a.att)) - (b.ok/Math.max(1,b.att))))
+    .slice(0, 6);
+
+  document.getElementById("mcStatWeakList").innerHTML = weakList.length ? weakList.map(w => {
+    const vl = DEFAULT_VL_MAP.get(w.vlId);
+    const acc = w.att > 0 ? Math.round((w.ok / w.att) * 100) : 0;
+    const accCls = acc >= 75 ? "pill-green" : (acc >= 50 ? "pill-amber" : "pill-red");
+    return `<div class="mc-weak-item">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:700"><span class="vl-code">${esc(w.vlId)}</span>${esc(vl ? vl.t : w.vlId)}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;align-items:center">
+          ${w.openAgain > 0 ? `<span class="pill pill-red" style="padding:1px 6px;font-size:10.5px">🔁 ${w.openAgain} offen zur Wdh.</span>` : ""}
+          ${w.att > 0 ? `<span class="pill ${accCls}" style="padding:1px 6px;font-size:10.5px">Quote: ${w.ok}/${w.att} (${acc}%)</span>` : ""}
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" data-practice-vl="${esc(w.vlId)}">🎯 Üben</button>
+    </div>`;
+  }).join("") : `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--surface2);border:1px solid var(--border);border-radius:10px">Noch keine Problem-Vorlesungen — sobald du Fragen falsch beantwortest, erscheinen hier automatisch deine wichtigsten Wiederholungs-VLs!</div>`;
 }
 
 function renderAP(){
@@ -3354,7 +3997,31 @@ document.addEventListener("click", function(e){
     return;
   }
 
-  const apRevOne = e.target.closest("[data-ap-reveal-one]");
+  if(e.target.closest("#cockpitStartMcBtn") || e.target.closest("[data-open-daily-mc]")){
+    openDailyMcSession(false);
+    return;
+  }
+  if(e.target.closest("#cockpitRetryMcBtn")){
+    openDailyMcSession(true);
+    return;
+  }
+  const pracVl = e.target.closest("[data-practice-vl]");
+  if(pracVl){
+    openVlQuizQuestion(pracVl.dataset.practiceVl);
+    return;
+  }
+
+    const apTrack = e.target.closest("[data-ap-track]");
+  if(apTrack){
+    const [qid, okStr, cardKey] = apTrack.dataset.apTrack.split("::");
+    const ok = okStr === "1";
+    recordMcAnswer(qid, ok, false);
+    refreshApCardDom(cardKey);
+    showToast(ok ? "✅ Als gewusst im MC-Plan & Statistik gezählt (+10 💊)!" : "🔁 Nicht gewusst → automatisch für morgen eingeplant!", false);
+    return;
+  }
+
+    const apRevOne = e.target.closest("[data-ap-reveal-one]");
   if(apRevOne){
     const cardKey = apRevOne.dataset.apRevealOne;
     const st = getApCardState(cardKey);
@@ -3637,17 +4304,24 @@ document.getElementById("quizRevealBtn").addEventListener("click", () => { quizR
 document.getElementById("quizKnowBtn").addEventListener("click", () => answerQuiz(true));
 document.getElementById("quizAgainBtn").addEventListener("click", () => answerQuiz(false));
 document.getElementById("quizResetBtn").addEventListener("click", () => {
-  pushUndo("MC-Quiz zurückgesetzt");
+  pushUndo("MC-Quiz & Statistik zurückgesetzt");
   state.quiz.solved = [];
   state.quiz.again = [];
+  state.quiz.wrongOn = {};
+  state.quiz.dailyLog = {};
+  state.quiz.history = [];
   state.quiz.streak = 0;
+  state.quiz.bestStreak = 0;
   state.quiz.sprintLeft = 0;
   resetQuizInteraction();
   saveState();
   pickNextQuizQuestion(null);
   renderKPIs();
-  showToast("MC-Quiz-Fortschritt zurückgesetzt!", true);
+  renderSchedule();
+  renderStats();
+  showToast("MC-Quiz-Fortschritt & Statistik zurückgesetzt!", true);
 });
+document.getElementById("statsDailyMcBtn").addEventListener("click", () => openDailyMcSession(false));
 
 // VL Timer Controls
 document.getElementById("freeTimerBtn").addEventListener("click", startFreeTimer);
