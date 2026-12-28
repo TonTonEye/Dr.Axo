@@ -525,7 +525,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="brand-ico">🩺</div>
       <div>
         <h1>Masterprüfung 9. Sem. · Lernplan, VL-Timer &amp; Dr. Axo</h1>
-        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 · 282× 📑 Original-VL-Folien &amp; 38 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Tages-MC &amp; Statistik · Quiz-Daten v14.1 (28.12.2026) · v9.17</p>
+        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 · 282× 📑 Original-VL-Folien &amp; 38 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Tages-MC &amp; Statistik · Quiz-Daten v14.1 (28.12.2026) · v9.18</p>
       </div>
     </div>
     <div class="top-actions">
@@ -906,7 +906,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="card-head">
         <div>
           <div class="card-title">🎯 MC-Altfragen-Statistik, Trefferquote &amp; Tagesverlauf</div>
-          <p style="font-size:12px;color:var(--muted)">Live aus allen im Dr.-Axo-Quiz oder in der VL-Liste gewerteten Altfragen — inkl. Erstversuch vs. Vortags-Wiederholung, Block- &amp; Fragetyp-Analyse.</p>
+          <p style="font-size:12px;color:var(--muted)">Live aus allen im Dr.-Axo-Quiz oder in der VL-Liste gewerteten Altfragen — bei geklickten MC-Optionen zählt automatisch deine echte Antwort-Korrektheit (unabhängig vom «Morgen wiederholen»-Knopf).</p>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn btn-sm btn-primary" id="statsDailyMcBtn">🎯 Tages-Altfragen starten</button>
@@ -1175,11 +1175,38 @@ function renderApDiffBox(item){
   </div>`;
 }
 
+function evalMcChoice(item, pickedSingle, pickedKprim){
+  if(!item || !Array.isArray(item.opts) || !item.opts.length) return null;
+  if(item.t === "Kprim" && Array.isArray(item.corr)){
+    const kp = pickedKprim || {};
+    const pickedCnt = Object.keys(kp).length;
+    if(pickedCnt === 0) return null;
+    const totalSt = item.opts.length;
+    let okCnt = 0;
+    for(let i = 0; i < totalSt; i++){
+      if(kp[i] === item.corr[i]) okCnt++;
+    }
+    return okCnt === totalSt;
+  }
+  if(pickedSingle !== null && pickedSingle !== undefined){
+    return pickedSingle === item.corr;
+  }
+  return null;
+}
+
 function renderApMcTrackRow(item, cardKey){
   if(!item || !item.id || !ALL_QUIZ_IDS.has(item.id)) return "";
   const solved = (state.quiz && Array.isArray(state.quiz.solved)) ? state.quiz.solved.includes(item.id) : false;
   const again = (state.quiz && Array.isArray(state.quiz.again)) ? state.quiz.again.includes(item.id) : false;
   const dueR = isQuizDueRetry(item, getTodayStr());
+  const st = getApCardState(cardKey);
+  const autoOk = evalMcChoice(item, st.pickedSingle, st.pickedKprim);
+  const knowLbl = autoOk === true
+    ? "✅ Abhaken (Stat.: Richtig)"
+    : (autoOk === false ? "✓ Nicht wiederholen (Stat.: Falsch)" : "✅ Gewusst");
+  const againLbl = autoOk === true
+    ? "🔁 Morgen nochmal (Stat.: Richtig)"
+    : (autoOk === false ? "🔁 Morgen wiederholen (Stat.: Falsch)" : "🔁 Morgen wiederholen");
   const stBadge = dueR
     ? `<span class="pill pill-red" style="padding:2px 7px;font-size:10.5px">🔁 Heute zur Wiederholung fällig</span>`
     : (solved
@@ -1190,8 +1217,8 @@ function renderApMcTrackRow(item, cardKey){
   return `<div class="ap-track-row">
     <div>${stBadge}</div>
     <div style="display:flex;gap:5px;flex-wrap:wrap">
-      <button type="button" class="btn btn-sm ${solved?'btn-green':''}" data-ap-track="${esc(item.id)}::1::${esc(cardKey)}">✅ Gewusst</button>
-      <button type="button" class="btn btn-sm ${again?'btn-amber':''}" data-ap-track="${esc(item.id)}::0::${esc(cardKey)}">🔁 Morgen wiederholen</button>
+      <button type="button" class="btn btn-sm ${solved?'btn-green':''}" data-ap-track="${esc(item.id)}::1::${esc(cardKey)}">${knowLbl}</button>
+      <button type="button" class="btn btn-sm ${again?'btn-amber':''}" data-ap-track="${esc(item.id)}::0::${esc(cardKey)}">${againLbl}</button>
     </div>
   </div>`;
 }
@@ -2592,16 +2619,29 @@ function renderQuiz(){
   revBtn.style.display = quizRevealed ? "none" : "inline-flex";
   knowBtn.style.display = quizRevealed ? "inline-flex" : "none";
   againBtn.style.display = quizRevealed ? "inline-flex" : "none";
-  againBtn.textContent = "🔁 Nicht gewusst → morgen wiederholen (+2 XP)";
+  if(autoVerdict === true){
+    knowBtn.textContent = "✅ Abhaken (Statistik: Richtig · +10 💊)";
+    againBtn.textContent = "🔁 Trotzdem morgen nochmal (Statistik: Richtig · +10 💊)";
+  } else if(autoVerdict === false){
+    knowBtn.textContent = "✓ Nicht wiederholen (Statistik: Falsch)";
+    againBtn.textContent = "🔁 Morgen wiederholen (Statistik: Falsch · +2 XP)";
+  } else {
+    knowBtn.textContent = "✅ Gewusst! (+10 💊 / +15 XP)";
+    againBtn.textContent = "🔁 Nicht gewusst → morgen wiederholen (+2 XP)";
+  }
   knowBtn.classList.toggle("btn-rec-pulse", quizRevealed && autoVerdict === true);
   againBtn.classList.toggle("btn-rec-pulse", quizRevealed && autoVerdict === false);
 }
 
-function recordMcAnswer(id, knewIt, fromQuizCard){
+function recordMcAnswer(id, markSolved, fromQuizCard, statCorrectOverride){
   if(!id) return;
   const qObj = ALL_QUIZ_BANK.find(x => x.id === id);
   if(!qObj) return;
-  pushUndo((knewIt ? "MC gewusst: " : "MC wiederholen: ") + qObj.vlId);
+  const statOk = (typeof statCorrectOverride === "boolean") ? statCorrectOverride : !!markSolved;
+  const undoLbl = markSolved
+    ? (statOk ? "MC gewusst: " : "MC abgehakt (Statistik: falsch): ")
+    : (statOk ? "MC richtig (morgen nochmal): " : "MC wiederholen: ");
+  pushUndo(undoLbl + qObj.vlId);
   const todayIso = getTodayStr();
   if(!state.quiz.wrongOn || typeof state.quiz.wrongOn !== "object") state.quiz.wrongOn = {};
   if(!state.quiz.dailyLog || typeof state.quiz.dailyLog !== "object") state.quiz.dailyLog = {};
@@ -2613,25 +2653,37 @@ function recordMcAnswer(id, knewIt, fromQuizCard){
 
   const mcBefore = calcMcPlan();
 
-  if(knewIt){
+  // 1. Wiederholungs-Status (abhängig vom gedrückten Knopf)
+  if(markSolved){
     if(!state.quiz.solved.includes(id)) state.quiz.solved.push(id);
     state.quiz.again = state.quiz.again.filter(x => x !== id);
     delete state.quiz.wrongOn[id];
-    state.quiz.streak = (state.quiz.streak || 0) + 1;
-    state.quiz.bestStreak = Math.max(state.quiz.bestStreak || 0, state.quiz.streak);
-    state.axo.coins += 10;
-    state.axo.xp += 15;
-    state.axo.speech = wasDueRetry
-      ? ("🔁 Vortags-Fehler geknackt! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP)!")
-      : ("Stark gewusst! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP)!");
-    celebrateUntil = Date.now() + 1800;
   } else {
     if(!state.quiz.again.includes(id)) state.quiz.again.push(id);
     state.quiz.solved = state.quiz.solved.filter(x => x !== id);
     state.quiz.wrongOn[id] = todayIso; // automatisch am nächsten Lerntag fällig!
+  }
+
+  // 2. Statistik, Serie & Dr.-Axo-Belohnung (abhängig von echter Antwort-Korrektheit)
+  if(statOk){
+    state.quiz.streak = (state.quiz.streak || 0) + 1;
+    state.quiz.bestStreak = Math.max(state.quiz.bestStreak || 0, state.quiz.streak);
+    state.axo.coins += 10;
+    state.axo.xp += 15;
+    if(!markSolved){
+      state.axo.speech = "Richtig beantwortet! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP) — trotzdem für morgen vorgemerkt!";
+    } else {
+      state.axo.speech = wasDueRetry
+        ? ("🔁 Vortags-Fehler geknackt! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP)!")
+        : ("Stark gewusst! 🔥 Serie " + state.quiz.streak + " (+10 💊, +15 XP)!");
+    }
+    celebrateUntil = Date.now() + 1800;
+  } else {
     state.quiz.streak = 0;
     state.axo.xp += 2;
-    state.axo.speech = "Kein Problem — ist automatisch für morgen in deiner Tages-Dosis eingeplant!";
+    state.axo.speech = markSolved
+      ? "Abgehakt (in der Statistik als falsch gewählt gewertet) — weiter geht's!"
+      : "Kein Problem — ist automatisch für morgen in deiner Tages-Dosis eingeplant!";
   }
 
   // Update dailyLog for today (04:00-Uhr-Lerntag)
@@ -2642,7 +2694,7 @@ function recordMcAnswer(id, knewIt, fromQuizCard){
   if(!Array.isArray(dlog.newIds)) dlog.newIds = [];
   if(!Array.isArray(dlog.revIds)) dlog.revIds = [];
   dlog.done = (Number(dlog.done) || 0) + 1;
-  if(knewIt) dlog.right = (Number(dlog.right) || 0) + 1;
+  if(statOk) dlog.right = (Number(dlog.right) || 0) + 1;
   else dlog.wrong = (Number(dlog.wrong) || 0) + 1;
 
   if(MAIN_QUIZ_IDS.has(id)){
@@ -2664,8 +2716,9 @@ function recordMcAnswer(id, knewIt, fromQuizCard){
     vlId: qObj.vlId,
     b: qObj.b,
     t: qObj.t,
-    ok: !!knewIt,
-    retry: !!wasDueRetry
+    ok: !!statOk,
+    retry: !!wasDueRetry,
+    keptRepeat: !markSolved
   });
   if(state.quiz.history.length > 2500){
     state.quiz.history = state.quiz.history.slice(-2500);
@@ -2702,8 +2755,10 @@ function recordMcAnswer(id, knewIt, fromQuizCard){
   renderStats();
 }
 
-function answerQuiz(knewIt){
-  recordMcAnswer(state.quiz.currentId, knewIt, true);
+function answerQuiz(markSolved){
+  const cur = ALL_QUIZ_BANK.find(x => x.id === state.quiz.currentId);
+  const autoOk = cur ? evalMcChoice(cur, quizPickedSingle, quizPickedKprim) : null;
+  recordMcAnswer(state.quiz.currentId, markSolved, true, autoOk);
 }
 
 /* ====== DR. AXO LEVELS & CLASSIC SVG ====== */
@@ -4044,10 +4099,17 @@ document.addEventListener("click", function(e){
     const apTrack = e.target.closest("[data-ap-track]");
   if(apTrack){
     const [qid, okStr, cardKey] = apTrack.dataset.apTrack.split("::");
-    const ok = okStr === "1";
-    recordMcAnswer(qid, ok, false);
+    const markSolved = okStr === "1";
+    const qObj = ALL_QUIZ_BANK.find(x => x.id === qid);
+    const st = getApCardState(cardKey);
+    const autoOk = qObj ? evalMcChoice(qObj, st.pickedSingle, st.pickedKprim) : null;
+    const statOk = (typeof autoOk === "boolean") ? autoOk : markSolved;
+    recordMcAnswer(qid, markSolved, false, autoOk);
     refreshApCardDom(cardKey);
-    showToast(ok ? "✅ Als gewusst im MC-Plan & Statistik gezählt (+10 💊)!" : "🔁 Nicht gewusst → automatisch für morgen eingeplant!", false);
+    const toastMsg = markSolved
+      ? (statOk ? "✅ Abgehakt & in Statistik als richtig gezählt (+10 💊)!" : "✓ Abgehakt (Statistik: Antwort war falsch gewählt).")
+      : (statOk ? "🔁 Für morgen vorgemerkt — in Statistik als richtig gezählt (+10 💊)!" : "🔁 Nicht gewusst → automatisch für morgen eingeplant!");
+    showToast(toastMsg, false);
     return;
   }
 
