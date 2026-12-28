@@ -525,7 +525,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="brand-ico">🩺</div>
       <div>
         <h1>Masterprüfung 9. Sem. · Lernplan, VL-Timer &amp; Dr. Axo</h1>
-        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 · 282× 📑 Original-VL-Folien &amp; 38 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Tages-MC &amp; Statistik · Quiz-Daten v14.1 (28.12.2026) · v9.16</p>
+        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (348 geprüfte MC-Fragen 22–26 · 282× 📑 Original-VL-Folien &amp; 38 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Tages-MC &amp; Statistik · Quiz-Daten v14.1 (28.12.2026) · v9.17</p>
       </div>
     </div>
     <div class="top-actions">
@@ -539,6 +539,7 @@ input[type=number]{-moz-appearance:textfield}
       <button class="btn" id="notifBtn" title="Browser-Benachrichtigungen & Gong für Pomodoro/Timer aktivieren">🔔 Alarm: Aus</button>
       <button class="btn btn-purple" id="freeTimerBtn" title="Freie Anki-Session (z. B. gemischte Reviews) stoppen">⏱️ Freie Session</button>
       <button class="btn" id="undoBtn" disabled title="Letzte Aktion rückgängig (Ctrl+Z)">↩ <span id="undoCount">(0)</span></button>
+      <button class="btn" id="redoBtn" disabled title="Wiederherstellen (Ctrl+Y / Ctrl+Shift+Z)">↪ <span id="redoCount">(0)</span></button>
       <button class="btn" id="backupBtn">💾 Backup &amp; Sync</button>
       <button class="btn btn-primary" id="exportHtmlBtn">📥 Offline-HTML</button>
       <button class="btn" id="themeBtn" title="Hell / Dunkel umschalten">🌙</button>
@@ -1425,6 +1426,7 @@ function defaultState(){
 
 let state = loadState();
 let undoStack = [];
+let redoStack = [];
 let toastTimer = null;
 let toastActionCb = null;
 let pomoMode = "work"; // 'work' (25m) | 'break' (5m)
@@ -1546,17 +1548,36 @@ function saveState(){
 function pushUndo(label){
   undoStack.push({label, snap: JSON.stringify(state)});
   if(undoStack.length > 30) undoStack.shift();
+  redoStack = [];
   updateUndoBtn();
 }
 
 function doUndo(){
   if(!undoStack.length) return;
+  const prevQuizId = state.quiz && state.quiz.currentId;
   const last = undoStack.pop();
+  redoStack.push({label: last.label, snap: JSON.stringify(state)});
+  if(redoStack.length > 30) redoStack.shift();
   state = JSON.parse(last.snap);
+  if((state.quiz && state.quiz.currentId) !== prevQuizId) resetQuizInteraction();
   saveState();
   updateUndoBtn();
   renderAll();
-  showToast("Rückgängig gemacht: " + last.label, false);
+  showToast("Rückgängig gemacht: " + last.label, false, "↪ Wiederherstellen", doRedo);
+}
+
+function doRedo(){
+  if(!redoStack.length) return;
+  const prevQuizId = state.quiz && state.quiz.currentId;
+  const next = redoStack.pop();
+  undoStack.push({label: next.label, snap: JSON.stringify(state)});
+  if(undoStack.length > 30) undoStack.shift();
+  state = JSON.parse(next.snap);
+  if((state.quiz && state.quiz.currentId) !== prevQuizId) resetQuizInteraction();
+  saveState();
+  updateUndoBtn();
+  renderAll();
+  showToast("Wiederhergestellt: " + next.label, true);
 }
 
 function updateUndoBtn(){
@@ -1565,6 +1586,14 @@ function updateUndoBtn(){
   cnt.textContent = "(" + undoStack.length + ")";
   btn.disabled = undoStack.length === 0;
   btn.title = undoStack.length ? ("Rückgängig: " + undoStack[undoStack.length-1].label + " (Ctrl+Z)") : "Nichts rückgängig zu machen";
+
+  const rBtn = document.getElementById("redoBtn");
+  const rCnt = document.getElementById("redoCount");
+  if(rBtn && rCnt){
+    rCnt.textContent = "(" + redoStack.length + ")";
+    rBtn.disabled = redoStack.length === 0;
+    rBtn.title = redoStack.length ? ("Wiederherstellen: " + redoStack[redoStack.length-1].label + " (Ctrl+Y / Ctrl+Shift+Z)") : "Nichts wiederherzustellen";
+  }
 }
 
 function showToast(msg, allowUndo, actionLbl, actionCb){
@@ -2572,6 +2601,7 @@ function recordMcAnswer(id, knewIt, fromQuizCard){
   if(!id) return;
   const qObj = ALL_QUIZ_BANK.find(x => x.id === id);
   if(!qObj) return;
+  pushUndo((knewIt ? "MC gewusst: " : "MC wiederholen: ") + qObj.vlId);
   const todayIso = getTodayStr();
   if(!state.quiz.wrongOn || typeof state.quiz.wrongOn !== "object") state.quiz.wrongOn = {};
   if(!state.quiz.dailyLog || typeof state.quiz.dailyLog !== "object") state.quiz.dailyLog = {};
@@ -4411,17 +4441,26 @@ document.getElementById("quickGreenBtn").addEventListener("click", () => {
   showToast("+25 Grün geloggt (+50 XP)", true);
 });
 
-// Undo & Toast Action
+// Undo, Redo & Toast Action
 document.getElementById("undoBtn").addEventListener("click", doUndo);
+document.getElementById("redoBtn").addEventListener("click", doRedo);
 document.getElementById("toastUndoBtn").addEventListener("click", doUndo);
 document.getElementById("toastActionBtn").addEventListener("click", () => {
   document.getElementById("toast").classList.remove("show");
   if(toastActionCb) toastActionCb();
 });
 document.addEventListener("keydown", function(e){
-  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){
-    const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
-    if(tag !== "input" && tag !== "textarea"){ e.preventDefault(); doUndo(); }
+  if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const active = document.activeElement;
+  const tag = (active && active.tagName || "").toLowerCase();
+  if(tag === "input" || tag === "textarea" || (active && active.isContentEditable)) return;
+  const k = (e.key || "").toLowerCase();
+  if(k === "z" && !e.shiftKey){
+    e.preventDefault();
+    doUndo();
+  } else if((k === "z" && e.shiftKey) || (k === "y" && !e.shiftKey)){
+    e.preventDefault();
+    doRedo();
   }
 });
 
