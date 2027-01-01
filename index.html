@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- Masterprüfung 9. Sem. Lernplan v9.21 · Sync Quiz v15.5 (30.12.2026) -->
 <html lang="de">
 <head>
 <meta charset="UTF-8">
@@ -538,6 +537,31 @@ input[type=number]{-moz-appearance:textfield}
 .sub-head-meta .pill{padding:1px 7px;font-size:10.5px}
 .vl-sub-body.is-collapsed{display:none}
 
+/* === v9.22 KOMBINIERBARE QUIZ-FILTER (GELERNTE VLS + WEITER FILTERN) === */
+.quiz-filter-panel{
+  display:flex;flex-direction:column;gap:7px;margin-bottom:8px;
+  padding:9px 10px;border-radius:11px;background:var(--surface);border:1px solid var(--border);
+}
+.quiz-filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.quiz-scope-grp{
+  display:inline-flex;gap:2px;background:var(--surface2);padding:3px;
+  border-radius:9px;border:1px solid var(--border2);flex-shrink:0;
+}
+.quiz-scope-btn{
+  border:none;background:transparent;padding:4px 9px;border-radius:7px;
+  font-size:12px;font-weight:800;color:var(--muted);transition:all .14s;white-space:nowrap;
+}
+.quiz-scope-btn:hover{color:var(--primary)}
+.quiz-scope-btn.active{background:var(--purple);color:#fff;box-shadow:0 1px 4px rgba(124,58,237,.28)}
+.quiz-scope-btn.active-all{background:var(--primary);color:#fff;box-shadow:0 1px 4px rgba(37,99,235,.28)}
+.quiz-filter-sel{padding:5px 8px;font-size:12px;max-width:100%}
+.quiz-vl-sel{flex:1;min-width:190px;max-width:360px}
+.quiz-filter-explain{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;
+  padding-top:6px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--muted);line-height:1.35;
+}
+.quiz-filter-explain strong{color:var(--text)}
+
 </style>
 </head>
 <body>
@@ -568,7 +592,7 @@ input[type=number]{-moz-appearance:textfield}
       <div class="brand-ico">🩺</div>
       <div>
         <h1>Masterprüfung 9. Sem. · Lernplan, VL-Timer &amp; Dr. Axo</h1>
-        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (398 geprüfte MC-Fragen 22–26 + Zsmf. · 307× 📑 Original-VL-Folien &amp; 41 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Tages-MC &amp; Statistik · Quiz-Daten v15.5 (30.12.2026) · v9.21</p>
+        <p>MC 5.1 am <strong>13. Jan 2027</strong> · Ziel: <strong>≥ 105 / 150 Pkt. (70%)</strong> · Pharma-Altfragen als Bonus im AP-Tab · Altfragen-Bank (398 geprüfte MC-Fragen 22–26 + Zsmf. · 307× 📑 Original-VL-Folien &amp; 41 MC≠Anki) · Tageswechsel 04:00 Uhr (wie Anki) · Tages-MC &amp; Statistik · Quiz-Daten v15.5 (30.12.2026) · v9.22</p>
       </div>
     </div>
     <div class="top-actions">
@@ -836,7 +860,7 @@ input[type=number]{-moz-appearance:textfield}
           <div class="card-head" style="margin-bottom:8px">
             <div>
               <div class="card-title">🎮 Pausen-Minispiel: MC-Altfragen-Quiz (2022–2026 + Zsmf. · v15.5)</div>
-              <p style="font-size:12px;color:var(--muted)">Echte MC-Antwortmöglichkeiten (A+ / A- / Kprim), Quellen-Badges (📑 VL-Folien / 📖 Anki), Links &amp; MC≠Anki-Check — direkt mit Dr. Axo XP &amp; Coins!</p>
+              <p style="font-size:12px;color:var(--muted)">Echte MC-Antwortmöglichkeiten (A+ / A- / Kprim), Quellen-Badges (📑 VL-Folien / 📖 Anki), Links &amp; MC≠Anki-Check — frei kombinierbar nach gelernten VLs, Fach, Status &amp; Fokus!</p>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <span class="pill pill-green" id="quizDonePill">✅ 0 / 367 gewusst</span>
@@ -848,30 +872,49 @@ input[type=number]{-moz-appearance:textfield}
 
           <div class="bar" style="margin:0 0 10px"><div id="quizProgressBar" style="background:linear-gradient(90deg,#f59e0b,#16a34a);width:0%"></div></div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px">
-            <select class="sel-in" id="quizBlockFilter" style="padding:5px 8px;font-size:12.5px">
-              <option value="all">Alle Lernplan-Fächer (367)</option>
-              <option value="neuro">🧠 Neuro &amp; Sinne (152)</option>
-              <option value="per">⚖️ Psyche, Ethik &amp; Recht (96)</option>
-              <option value="repro">🤰 Reproduktion (101)</option>
-              <option value="ph">🌍 Public Health (18)</option>
-              <option value="pharma">💊 Pharma Bonus (31)</option>
-            </select>
-            <select class="sel-in" id="quizPoolMode" style="padding:5px 8px;font-size:12.5px">
-              <option value="daily_today">📅 Tages-Dosis (Vortag zuerst + neue gelernte VLs)</option>
-              <option value="due_retry">🔁 Nur fällige Vortags-Fehler</option>
-              <option value="learned_unsolved">🎓 Nur aus gelernten VLs (offen)</option>
-              <option value="hot_learned">🔥 Dauerbrenner (≥3× AP · gelernt)</option>
-              <option value="learned_all">🎓 Alle aus gelernten VLs (mischen)</option>
-              <option value="unsolved">Alle offenen Fragen</option>
-              <option value="diff">⚠️ Nur MC ≠ Anki / Hinweise (39)</option>
-              <option value="zsmf">📘 Nur neue Zsmf. 25/26 (45)</option>
-              <option value="review">Alle «Nochmal merken» (inkl. heute)</option>
-              <option value="all">Alle Fragen im Fach mischen</option>
-            </select>
-            <button class="btn btn-sm btn-primary" id="quizSprintBtn">🏁 3er-Pausenrunde</button>
-            <button class="btn btn-sm" id="quizNextBtn">🎲 Nächste</button>
-            <button class="btn btn-sm" id="quizResetBtn" title="Quiz-Fortschritt &amp; MC-Statistik zurücksetzen">↺ Reset</button>
+          <div class="quiz-filter-panel" id="quizFilterPanel">
+            <div class="quiz-filter-row">
+              <div class="quiz-scope-grp" id="quizVlScopeGrp" title="Wähle zuerst, ob nur Fragen aus deinen gelernten VLs oder aus allen VLs erscheinen sollen — danach kannst du unten weiter filtern">
+                <button type="button" class="quiz-scope-btn active" id="quizScopeLearnedBtn" data-quiz-scope="learned">🎓 Nur gelernte VLs</button>
+                <button type="button" class="quiz-scope-btn" id="quizScopeAllBtn" data-quiz-scope="all">📚 Alle VLs</button>
+              </div>
+              <select class="sel-in quiz-filter-sel" id="quizBlockFilter" title="Themenblock eingrenzen">
+                <option value="all">Alle Lernplan-Fächer (367)</option>
+                <option value="neuro">🧠 Neuro &amp; Sinne (152)</option>
+                <option value="per">⚖️ Psyche, Ethik &amp; Recht (96)</option>
+                <option value="repro">🤰 Reproduktion (101)</option>
+                <option value="ph">🌍 Public Health (18)</option>
+                <option value="pharma">💊 Pharma Bonus (31)</option>
+              </select>
+              <select class="sel-in quiz-filter-sel quiz-vl-sel" id="quizVlFilter" title="Optional auf eine einzelne (gelernte) Vorlesung eingrenzen">
+                <option value="all">Alle passenden VLs</option>
+              </select>
+            </div>
+            <div class="quiz-filter-row">
+              <select class="sel-in quiz-filter-sel" id="quizPoolMode" title="Nach Frage-Status filtern (kombiniert sich mit der VL-Auswahl oben)">
+                <option value="daily_today">📅 Tages-Dosis (Vortags-Fehler → neue Fragen)</option>
+                <option value="unsolved">⏳ Nur noch nicht gewusste (offen &amp; gemerkt)</option>
+                <option value="all">🔀 Alle inkl. schon gewusste (komplett mischen)</option>
+                <option value="due_retry">🔁 Nur fällige Vortags-Fehler</option>
+                <option value="review">📌 Alle «Nochmal merken» (inkl. heute)</option>
+                <option value="solved">✅ Nur schon gewusste (Wiederholungs-Check)</option>
+              </select>
+              <select class="sel-in quiz-filter-sel" id="quizTagFilter" title="Zusätzlich nach Kategorie oder Fragetyp filtern">
+                <option value="all">🎯 Fokus: Alle Fragen</option>
+                <option value="hot">🔥 Nur Dauerbrenner (VL ≥ 3× AP)</option>
+                <option value="diff">⚠️ Nur MC ≠ Anki / Hinweise</option>
+                <option value="zsmf">📘 Nur neue Zsmf. 25/26</option>
+                <option value="slides">📑 Nur mit Original-VL-Folien</option>
+                <option value="kprim">➕➖ Nur Kprim-Fragen</option>
+                <option value="aneg">🚫 Nur A- (Falschaussagen)</option>
+                <option value="apos">✅ Nur A+ (Richtige Antwort)</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-primary" id="quizSprintBtn">🏁 3er-Pausenrunde</button>
+              <button type="button" class="btn btn-sm" id="quizNextBtn">🎲 Nächste</button>
+              <button type="button" class="btn btn-sm" id="quizFilterResetBtn" style="display:none" title="Quiz-Filter auf Standard zurücksetzen (Lernstand bleibt erhalten)">↺ Filter</button>
+              <button type="button" class="btn btn-sm" id="quizResetBtn" title="Quiz-Fortschritt &amp; MC-Statistik zurücksetzen">↺ Reset</button>
+            </div>
+            <div class="quiz-filter-explain" id="quizFilterExplain"></div>
           </div>
 
           <div class="quiz-daily-strip" id="quizDailyStrip"></div>
@@ -1512,7 +1555,11 @@ function defaultState(){
       streak: 0,
       bestStreak: 0,
       currentId: null,
+      vlScope: "learned",
+      blockFilter: "all",
+      vlFilter: "all",
       poolMode: "daily_today",
+      tagFilter: "all",
       sprintLeft: 0
     },
     axo: {
@@ -1567,6 +1614,21 @@ function mergeState(parsed){
   merged.quiz.dailyLog = (parsed.quiz && parsed.quiz.dailyLog && typeof parsed.quiz.dailyLog === "object") ? parsed.quiz.dailyLog : {};
   merged.quiz.history = Array.isArray(parsed.quiz && parsed.quiz.history) ? parsed.quiz.history.filter(h => h && ALL_QUIZ_IDS.has(h.id)).slice(-2500) : [];
   if(merged.quiz.currentId && !ALL_QUIZ_IDS.has(merged.quiz.currentId)) merged.quiz.currentId = null;
+  // v9.22 Migration alter poolMode-Werte auf kombinierbare Filter (vlScope + poolMode + tagFilter)
+  const validBlocks = new Set(["all","neuro","per","repro","ph","pharma"]);
+  const validTags = new Set(["all","hot","diff","zsmf","slides","kprim","aneg","apos"]);
+  const validModes = new Set(["daily_today","unsolved","all","due_retry","review","solved"]);
+  if(merged.quiz.vlScope !== "learned" && merged.quiz.vlScope !== "all") merged.quiz.vlScope = "learned";
+  if(!validBlocks.has(merged.quiz.blockFilter)) merged.quiz.blockFilter = "all";
+  if(typeof merged.quiz.vlFilter !== "string" || !merged.quiz.vlFilter) merged.quiz.vlFilter = "all";
+  if(!validTags.has(merged.quiz.tagFilter)) merged.quiz.tagFilter = "all";
+  const rawMode = merged.quiz.poolMode || "daily_today";
+  if(rawMode === "learned_unsolved"){ merged.quiz.vlScope = "learned"; merged.quiz.poolMode = "unsolved"; }
+  else if(rawMode === "learned_all"){ merged.quiz.vlScope = "learned"; merged.quiz.poolMode = "all"; }
+  else if(rawMode === "hot_learned"){ merged.quiz.vlScope = "learned"; merged.quiz.poolMode = "unsolved"; merged.quiz.tagFilter = "hot"; }
+  else if(rawMode === "diff"){ merged.quiz.poolMode = "all"; merged.quiz.tagFilter = "diff"; }
+  else if(rawMode === "zsmf"){ merged.quiz.poolMode = "all"; merged.quiz.tagFilter = "zsmf"; }
+  else if(!validModes.has(rawMode)){ merged.quiz.poolMode = "daily_today"; }
   const greenSessMap = new Map();
   if(Array.isArray(parsed.sessions)){
     for(const ss of parsed.sessions){
@@ -1602,7 +1664,7 @@ function mergeState(parsed){
       return Object.assign({learnSec:0, revSec:0, revCount:0, revLogged:0, skipRev:false, hardRep:false, repDone:0, uNote:""}, v, {
         t: dv ? dv.t : v.t,
         ap: dv ? dv.ap : v.ap,
-        n: (dv && v.id === "0.30.3.0.0" && !v.n) ? dv.n : v.n,
+        n: (v.id === "0.30.3.0.0" && v.n === "Altfragen bei 0.30.3.1.1 integriert") ? "" : v.n,
         revLogged: revL,
         skipRev: v.hardRep ? false : !!v.skipRev,
         hardRep: !!v.hardRep,
@@ -2326,7 +2388,7 @@ function finishVlTimer(){
   showToast("⚔️ Boss-Treffer -" + cards + " HP! (" + fmtClock(sec) + " · " + fmtNum(kph) + " K/h)", true, "🎮 3er-Pausenquiz", () => openPauseQuizSprint());
 }
 
-/* ====== MC-ALTFRAGEN PAUSEN-MINISPIEL & TAGES-DOSIS (v15.5 / v9.21) ====== */
+/* ====== MC-ALTFRAGEN PAUSEN-MINISPIEL & TAGES-DOSIS (v15.5 / v9.22) ====== */
 function isQuizFromLearnedVL(q){
   if(!q) return false;
   if(q.b === "pharma") return true; // Bonus-Pool separat wählbar
@@ -2346,33 +2408,195 @@ function isQuizDueRetry(q, todayIso){
   return !wo || wo < iso;
 }
 
-function getQuizBaseBank(){
-  const blk = document.getElementById("quizBlockFilter").value;
-  if(blk === "pharma") return PHARMA_QUIZ_BANK;
-  return QUIZ_BANK.filter(q => blk === "all" || q.b === blk);
+function matchesQuizTag(q, tag){
+  if(!tag || tag === "all") return true;
+  if(tag === "hot") return !!q.isHot;
+  if(tag === "diff") return !!q.diff;
+  if(tag === "zsmf") return q.y === "Zsmf. 25/26";
+  if(tag === "slides") return (q.srcLabel || "").includes("📑");
+  if(tag === "kprim") return q.t === "Kprim";
+  if(tag === "aneg") return q.t === "A-";
+  if(tag === "apos") return q.t === "A+";
+  return true;
+}
+
+function getQuizScopedBank(overrideScope, overrideBlock){
+  const scope = overrideScope || state.quiz.vlScope || "learned";
+  const blk = overrideBlock || state.quiz.blockFilter || document.getElementById("quizBlockFilter").value || "all";
+  let list = (blk === "pharma") ? PHARMA_QUIZ_BANK : QUIZ_BANK.filter(q => blk === "all" || q.b === blk);
+  if(scope === "learned" && blk !== "pharma"){
+    list = list.filter(isQuizFromLearnedVL);
+  }
+  return list;
+}
+
+function getQuizPreModeBank(){
+  let list = getQuizScopedBank();
+  const vlF = state.quiz.vlFilter || "all";
+  if(vlF !== "all"){
+    const sub = list.filter(q => q.vlId === vlF);
+    if(sub.length) list = sub;
+  }
+  const tagF = state.quiz.tagFilter || "all";
+  if(tagF !== "all"){
+    list = list.filter(q => matchesQuizTag(q, tagF));
+  }
+  return list;
+}
+
+function filterByQuizMode(list, mode, todayIso){
+  const solved = new Set(state.quiz.solved || []);
+  const again = new Set(state.quiz.again || []);
+  if(mode === "daily_today"){
+    const dueRetries = list.filter(q => isQuizDueRetry(q, todayIso));
+    if(dueRetries.length) return dueRetries;
+    return list.filter(q => !solved.has(q.id) && !again.has(q.id));
+  }
+  if(mode === "due_retry") return list.filter(q => isQuizDueRetry(q, todayIso));
+  if(mode === "unsolved") return list.filter(q => !solved.has(q.id));
+  if(mode === "review") return list.filter(q => again.has(q.id));
+  if(mode === "solved") return list.filter(q => solved.has(q.id));
+  return list; // "all" = inkl. schon gewusste, mischen
 }
 
 function getQuizPool(){
   const todayIso = getTodayStr();
-  const mode = state.quiz.poolMode || document.getElementById("quizPoolMode").value || "daily_today";
-  const solved = new Set(state.quiz.solved || []);
-  const again = new Set(state.quiz.again || []);
+  const mode = state.quiz.poolMode || "daily_today";
+  return filterByQuizMode(getQuizPreModeBank(), mode, todayIso);
+}
 
-  let list = getQuizBaseBank();
-  if(mode === "daily_today"){
-    const dueRetries = list.filter(q => isQuizDueRetry(q, todayIso));
-    if(dueRetries.length) return dueRetries;
-    return list.filter(q => isQuizFromLearnedVL(q) && !solved.has(q.id) && !again.has(q.id));
+function syncQuizFilterControls(){
+  const todayIso = getTodayStr();
+  const qState = state.quiz;
+  if(qState.vlScope !== "learned" && qState.vlScope !== "all") qState.vlScope = "learned";
+  if(!qState.blockFilter) qState.blockFilter = "all";
+  if(!qState.vlFilter) qState.vlFilter = "all";
+  if(!qState.poolMode) qState.poolMode = "daily_today";
+  if(!qState.tagFilter) qState.tagFilter = "all";
+
+  const scope = qState.vlScope;
+  const blk = qState.blockFilter;
+  const isPharma = (blk === "pharma");
+
+  // 1. Scope Toggle Buttons (with live counts for Lernplan)
+  const learnedTotal = QUIZ_BANK.filter(isQuizFromLearnedVL).length;
+  const allTotal = QUIZ_BANK.length;
+  const btnL = document.getElementById("quizScopeLearnedBtn");
+  const btnA = document.getElementById("quizScopeAllBtn");
+  if(btnL && btnA){
+    btnL.textContent = "🎓 Nur gelernte VLs (" + learnedTotal + ")";
+    btnA.textContent = "📚 Alle VLs (" + allTotal + ")";
+    btnL.className = "quiz-scope-btn" + (scope === "learned" ? " active" : "");
+    btnA.className = "quiz-scope-btn" + (scope === "all" ? " active-all" : "");
+    btnL.disabled = isPharma;
+    btnA.disabled = isPharma;
+    btnL.title = isPharma ? "Pharma ist ein separater Bonus-Pool (nicht in den 209 Lernplan-VLs)" : "Zeigt nur Fragen aus VLs mit Status «Gelernt» oder «Repetiert»";
   }
-  if(mode === "due_retry") return list.filter(q => isQuizDueRetry(q, todayIso));
-  if(mode === "learned_unsolved") return list.filter(q => isQuizFromLearnedVL(q) && !solved.has(q.id));
-  if(mode === "hot_learned") return list.filter(q => isQuizFromLearnedVL(q) && q.isHot && !solved.has(q.id));
-  if(mode === "learned_all") return list.filter(q => isQuizFromLearnedVL(q));
-  if(mode === "unsolved") return list.filter(q => !solved.has(q.id));
-  if(mode === "diff") return list.filter(q => !!q.diff);
-  if(mode === "zsmf") return list.filter(q => q.y === "Zsmf. 25/26");
-  if(mode === "review") return list.filter(q => again.has(q.id));
-  return list;
+
+  // 2. Block Filter Dropdown (with dynamic counts for current VL-Scope!)
+  const blkSel = document.getElementById("quizBlockFilter");
+  const scopedAllMain = getQuizScopedBank(scope, "all");
+  const blkLabels = [
+    ["all", (scope === "learned" ? "Alle gelernten Fächer" : "Alle Lernplan-Fächer") + " (" + scopedAllMain.length + ")"],
+    ["neuro", "🧠 Neuro & Sinne (" + scopedAllMain.filter(q => q.b === "neuro").length + ")"],
+    ["per", "⚖️ Psyche, Ethik & Recht (" + scopedAllMain.filter(q => q.b === "per").length + ")"],
+    ["repro", "🤰 Reproduktion (" + scopedAllMain.filter(q => q.b === "repro").length + ")"],
+    ["ph", "🌍 Public Health (" + scopedAllMain.filter(q => q.b === "ph").length + ")"],
+    ["pharma", "💊 Pharma Bonus (" + PHARMA_QUIZ_BANK.length + ")"]
+  ];
+  blkLabels.forEach(([val, txt]) => {
+    const opt = blkSel.querySelector('option[value="' + val + '"]');
+    if(opt) opt.textContent = txt;
+  });
+  if(blkSel.value !== blk) blkSel.value = blk;
+
+  // 3. Specific VL Filter Dropdown (dynamically built from current Scope + Block!)
+  const scopedForBlock = getQuizScopedBank(scope, blk);
+  const vlMap = new Map();
+  scopedForBlock.forEach(q => {
+    if(!vlMap.has(q.vlId)) vlMap.set(q.vlId, {id: q.vlId, title: q.vlTitle || q.vlId, cnt: 0});
+    vlMap.get(q.vlId).cnt++;
+  });
+  const vlEntries = Array.from(vlMap.values());
+  if(qState.vlFilter !== "all" && !vlMap.has(qState.vlFilter)){
+    qState.vlFilter = "all";
+  }
+  const vlSel = document.getElementById("quizVlFilter");
+  const vlOptionsHtml = `<option value="all">${scope === "learned" && !isPharma ? "Alle gelernten VLs" : "Alle passenden VLs"} (${vlEntries.length} VLs · ${scopedForBlock.length} Fr.)</option>` +
+    vlEntries.map(e => {
+      const vObj = state.vls.find(x => x.id === e.id);
+      const ico = isPharma ? "💊" : (vObj ? (vObj.st === "done" ? "✓" : (vObj.st === "learned" ? "●" : "○")) : "•");
+      const shortT = e.title.length > 44 ? e.title.slice(0, 42) + "…" : e.title;
+      return `<option value="${esc(e.id)}">${ico} ${esc(e.id)} ${esc(shortT)} (${e.cnt})</option>`;
+    }).join("");
+  vlSel.innerHTML = vlOptionsHtml;
+  vlSel.value = qState.vlFilter;
+
+  // 4. Tag/Category Filter Dropdown (live counts on Scope + Block + VL!)
+  const afterVlList = qState.vlFilter === "all" ? scopedForBlock : scopedForBlock.filter(q => q.vlId === qState.vlFilter);
+  const tagSel = document.getElementById("quizTagFilter");
+  const tagDefs = [
+    ["all", "🎯 Fokus: Alle Fragen"],
+    ["hot", "🔥 Nur Dauerbrenner (≥3× AP)"],
+    ["diff", "⚠️ Nur MC ≠ Anki / Hinweise"],
+    ["zsmf", "📘 Nur neue Zsmf. 25/26"],
+    ["slides", "📑 Nur mit Original-VL-Folien"],
+    ["kprim", "➕➖ Nur Kprim-Fragen"],
+    ["aneg", "🚫 Nur A- (Falschaussagen)"],
+    ["apos", "✅ Nur A+ (Richtige Antwort)"]
+  ];
+  tagDefs.forEach(([val, lbl]) => {
+    const opt = tagSel.querySelector('option[value="' + val + '"]');
+    if(opt){
+      const c = val === "all" ? afterVlList.length : afterVlList.filter(q => matchesQuizTag(q, val)).length;
+      opt.textContent = lbl + " (" + c + ")";
+    }
+  });
+  if(tagSel.value !== qState.tagFilter) tagSel.value = qState.tagFilter;
+
+  // 5. Question Status / Mode Dropdown (live counts on Scope + Block + VL + Tag!)
+  const preModeList = qState.tagFilter === "all" ? afterVlList : afterVlList.filter(q => matchesQuizTag(q, qState.tagFilter));
+  const modeSel = document.getElementById("quizPoolMode");
+  const modeDefs = [
+    ["daily_today", "📅 Tages-Dosis (Vortag → neu)"],
+    ["unsolved", "⏳ Nur noch nicht gewusste (offen)"],
+    ["all", "🔀 Alle inkl. schon gewusste (mischen)"],
+    ["due_retry", "🔁 Nur fällige Vortags-Fehler"],
+    ["review", "📌 Alle «Nochmal merken» (inkl. heute)"],
+    ["solved", "✅ Nur schon gewusste (Wdh.-Check)"]
+  ];
+  modeDefs.forEach(([val, lbl]) => {
+    const opt = modeSel.querySelector('option[value="' + val + '"]');
+    if(opt){
+      const c = filterByQuizMode(preModeList, val, todayIso).length;
+      opt.textContent = lbl + " (" + c + ")";
+    }
+  });
+  if(modeSel.value !== qState.poolMode) modeSel.value = qState.poolMode;
+
+  // 6. Reset-Filter Button & Self-Explanatory Live Filter Strip
+  const isDefaultFilter = (qState.vlScope === "learned" && qState.blockFilter === "all" && qState.vlFilter === "all" && qState.poolMode === "daily_today" && qState.tagFilter === "all");
+  const rstBtn = document.getElementById("quizFilterResetBtn");
+  if(rstBtn) rstBtn.style.display = isDefaultFilter ? "none" : "inline-flex";
+
+  const activePool = filterByQuizMode(preModeList, qState.poolMode, todayIso);
+  const modeHintMap = {
+    daily_today: "Vortags-Fehler zuerst, danach ganz neue ungesehene Fragen",
+    unsolved: "nur noch NICHT als «Gewusst» abgehakte Fragen (offen + gemerkt)",
+    all: "ALLE passenden Fragen inkl. bereits gewusster zufällig durchgemischt",
+    due_retry: "nur gestern oder früher falsch beantwortete / gemerkte Fragen",
+    review: "alle mit «Nochmal merken» markierten Fragen (auch heutige)",
+    solved: "nur bereits als «Gewusst» abgehakte Fragen zur schnellen Wiederholung"
+  };
+  const scopeTxt = isPharma ? "💊 Pharma-Bonus" : (scope === "learned" ? "🎓 Nur gelernte VLs" : "📚 Alle VLs (inkl. offene)");
+  const explainEl = document.getElementById("quizFilterExplain");
+  if(explainEl){
+    explainEl.innerHTML = `
+      <span><strong>Aktiver Pool (${activePool.length}):</strong> ${scopeTxt} · ${modeHintMap[qState.poolMode] || ""}</span>
+      ${qState.vlFilter !== "all" ? `<span class="pill pill-purple" style="padding:1px 7px;font-size:10.5px">📌 Einzel-VL: ${esc(qState.vlFilter)}</span>` : ""}
+    `;
+  }
+  return activePool;
 }
 
 function resetQuizInteraction(){
@@ -2382,15 +2606,15 @@ function resetQuizInteraction(){
 }
 
 function pickNextQuizQuestion(excludeId){
-  const pool = getQuizPool();
+  const pool = syncQuizFilterControls();
   resetQuizInteraction();
   if(!pool.length){
     state.quiz.currentId = null;
+    saveState();
     renderQuiz();
     return;
   }
   const cand = pool.length > 1 ? pool.filter(q => q.id !== excludeId) : pool;
-  // Im Tages-Dosis-Modus: falls noch keine Vortags-Fehler, leicht Hotspots bevorzugen (aber gemischt)
   const mode = state.quiz.poolMode || "daily_today";
   let chosen;
   if(mode === "daily_today"){
@@ -2407,9 +2631,11 @@ function pickNextQuizQuestion(excludeId){
 
 function openDailyMcSession(onlyRetry){
   switchTab("axo");
-  document.getElementById("quizBlockFilter").value = "all";
+  state.quiz.vlScope = onlyRetry ? "all" : "learned";
+  state.quiz.blockFilter = "all";
+  state.quiz.vlFilter = "all";
+  state.quiz.tagFilter = "all";
   state.quiz.poolMode = onlyRetry ? "due_retry" : "daily_today";
-  document.getElementById("quizPoolMode").value = state.quiz.poolMode;
   pickNextQuizQuestion(null);
   const box = document.getElementById("quizCardBox");
   if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
@@ -2426,9 +2652,11 @@ function openVlQuizQuestion(vlId){
     || qs.find(q => !solved.has(q.id))
     || qs[0];
   switchTab("axo");
-  document.getElementById("quizBlockFilter").value = target.b;
+  state.quiz.vlScope = isQuizFromLearnedVL(target) ? "learned" : "all";
+  state.quiz.blockFilter = target.b;
+  state.quiz.vlFilter = vlId;
+  state.quiz.tagFilter = "all";
   state.quiz.poolMode = "all";
-  document.getElementById("quizPoolMode").value = "all";
   resetQuizInteraction();
   state.quiz.currentId = target.id;
   saveState();
@@ -2441,8 +2669,7 @@ function openPauseQuizSprint(){
   switchTab("axo");
   state.quiz.sprintLeft = 3;
   const curMode = state.quiz.poolMode || "daily_today";
-  if(curMode === "learned_all" || curMode === "all") state.quiz.poolMode = "daily_today";
-  document.getElementById("quizPoolMode").value = state.quiz.poolMode;
+  if(curMode === "all" || curMode === "solved") state.quiz.poolMode = "daily_today";
   pickNextQuizQuestion(state.quiz.currentId);
   const box = document.getElementById("quizCardBox");
   if(box) box.scrollIntoView({behavior:"smooth", block:"center"});
@@ -2456,11 +2683,9 @@ function fmtShortIso(iso){
 function renderQuiz(){
   const todayIso = getTodayStr();
   const qState = state.quiz;
-  const modeSel = document.getElementById("quizPoolMode");
-  if(!qState.poolMode) qState.poolMode = "daily_today";
-  if(modeSel.value !== qState.poolMode) modeSel.value = qState.poolMode;
+  const pool = syncQuizFilterControls();
 
-  const blk = document.getElementById("quizBlockFilter").value;
+  const blk = qState.blockFilter || "all";
   const isPharmaView = (blk === "pharma");
   const statBank = isPharmaView ? PHARMA_QUIZ_BANK : QUIZ_BANK;
   const statIds = new Set(statBank.map(q => q.id));
@@ -2473,9 +2698,9 @@ function renderQuiz(){
   const leftCnt = Math.max(0, total - doneCnt);
   const unlockedList = statBank.filter(isQuizFromLearnedVL);
   const unlockedDone = unlockedList.filter(q => solvedSet.has(q.id)).length;
-  const isLearnedMode = (qState.poolMode === "daily_today" || qState.poolMode === "learned_unsolved" || qState.poolMode === "learned_all" || qState.poolMode === "hot_learned");
+  const isLearnedScope = (qState.vlScope === "learned" && !isPharmaView);
 
-  const pct = (isLearnedMode && !isPharmaView)
+  const pct = isLearnedScope
     ? (unlockedList.length ? Math.round((unlockedDone / unlockedList.length) * 100) : 0)
     : (total ? Math.round((doneCnt / total) * 100) : 0);
 
@@ -2517,7 +2742,6 @@ function renderQuiz(){
     spBanner.style.display = "none";
   }
 
-  const pool = getQuizPool();
   let cur = pool.find(x => x.id === qState.currentId) || pool[0] || null;
   if(cur && qState.currentId !== cur.id){
     qState.currentId = cur.id;
@@ -2532,23 +2756,25 @@ function renderQuiz(){
   const againBtn = document.getElementById("quizAgainBtn");
 
   if(!cur){
-    const emptyMsg = qState.poolMode === "daily_today"
-      ? (mc.unseenAll.length === 0 && mc.dueRetryList.length === 0
-          ? "🎉 Unglaublich! Du hast ALLE 367 Lernplan-Altfragen durchgegangen und gemeistert!"
-          : "🎓 Stark! Du hast alle fälligen Vortags-Fehler und alle MC-Altfragen deiner bisher gelernten VLs durchgegangen! Sobald du neue VLs lernst, schalten sich hier automatisch die nächsten MC-Fragen frei.")
-      : (qState.poolMode === "due_retry"
-        ? "🎉 Keine fälligen Vortags-Fehler mehr offen! Wechsle auf «📅 Tages-Dosis» für neue Altfragen."
-        : (qState.poolMode === "learned_unsolved"
-          ? "Alle MC-Altfragen aus deinen bisher gelernten VLs in diesem Fach sind gemeistert! Wechsle auf «🎓 Alle aus gelernten VLs (mischen)» zum Wiederholen oder lerne neue VLs."
-          : (qState.poolMode === "hot_learned"
-            ? "Alle Dauerbrenner-Fragen (≥3× AP) aus deinen gelernten VLs in diesem Fach sind bereits gewusst!"
-            : (qState.poolMode === "review"
-              ? "Keine gemerkten Fragen («Nochmal merken») in diesem Filter!"
-              : (qState.poolMode === "learned_all"
-                ? "In diesem Fach ist noch keine VL mit Altfragen als «Gelernt» abgehakt. Wähle «Alle Lernplan-Fächer» oder hake zuerst VLs ab."
-                : "Alle Fragen in diesem Filter sind bereits gemeistert! Wechsle den Filter oder klicke auf Reset.")))));
+    const scopedCnt = getQuizScopedBank().length;
+    let emptyMsg = "Keine Fragen für diese Filterkombination gefunden. Passe Fokus, Status oder VL-Auswahl an (oder klicke auf «↺ Filter»).";
+    if(qState.vlScope === "learned" && !isPharmaView && scopedCnt === 0){
+      emptyMsg = "In diesem Fach ist noch keine VL mit Altfragen als «Gelernt» abgehakt. Schalte oben auf «📚 Alle VLs» oder hake zuerst VLs in der VL-Liste ab.";
+    } else if(qState.poolMode === "daily_today"){
+      emptyMsg = (mc.unseenAll.length === 0 && mc.dueRetryList.length === 0)
+        ? "🎉 Unglaublich! Du hast ALLE 367 Lernplan-Altfragen durchgegangen und gemeistert!"
+        : "🎓 Stark! In diesem Filter sind alle fälligen Vortags-Fehler und neuen Fragen erledigt. Wechsle auf «🔀 Alle inkl. schon gewusste (mischen)» zum Wiederholen oder passe den Fokus-Filter an.";
+    } else if(qState.poolMode === "due_retry"){
+      emptyMsg = "🎉 Keine fälligen Vortags-Fehler in diesem Filter offen! Wechsle auf «📅 Tages-Dosis» oder «⏳ Nur noch nicht gewusste».";
+    } else if(qState.poolMode === "unsolved"){
+      emptyMsg = "🎉 Alle Fragen in diesem Filter sind bereits als «Gewusst» abgehakt! Wechsle auf «🔀 Alle inkl. schon gewusste (mischen)» zum Wiederholen.";
+    } else if(qState.poolMode === "review"){
+      emptyMsg = "Keine gemerkten Fragen («Nochmal merken») in diesem Filter!";
+    } else if(qState.poolMode === "solved"){
+      emptyMsg = "In diesem Filter wurde noch keine Frage als «Gewusst» abgehakt.";
+    }
     document.getElementById("quizMetaTags").innerHTML = `<span class="pill pill-green">🎉 Filter leer / gemeistert</span>`;
-    document.getElementById("quizIndexHint").textContent = "";
+    document.getElementById("quizIndexHint").textContent = "0 im Filter";
     vlBar.style.display = "none";
     document.getElementById("quizQuestion").textContent = emptyMsg;
     optsArea.innerHTML = "";
@@ -4544,10 +4770,42 @@ document.addEventListener("change", function(e){
   }
 });
 
-// Quiz events
-document.getElementById("quizBlockFilter").addEventListener("change", () => pickNextQuizQuestion(null));
+// Quiz events (v9.22 kombinierbare Filter)
+document.getElementById("quizVlScopeGrp").addEventListener("click", function(e){
+  const btn = e.target.closest("[data-quiz-scope]");
+  if(!btn || btn.disabled) return;
+  state.quiz.vlScope = btn.dataset.quizScope;
+  state.quiz.vlFilter = "all";
+  saveState();
+  pickNextQuizQuestion(null);
+});
+document.getElementById("quizBlockFilter").addEventListener("change", function(){
+  state.quiz.blockFilter = this.value;
+  state.quiz.vlFilter = "all";
+  saveState();
+  pickNextQuizQuestion(null);
+});
+document.getElementById("quizVlFilter").addEventListener("change", function(){
+  state.quiz.vlFilter = this.value;
+  saveState();
+  pickNextQuizQuestion(null);
+});
 document.getElementById("quizPoolMode").addEventListener("change", function(){
   state.quiz.poolMode = this.value;
+  saveState();
+  pickNextQuizQuestion(null);
+});
+document.getElementById("quizTagFilter").addEventListener("change", function(){
+  state.quiz.tagFilter = this.value;
+  saveState();
+  pickNextQuizQuestion(null);
+});
+document.getElementById("quizFilterResetBtn").addEventListener("click", function(){
+  state.quiz.vlScope = "learned";
+  state.quiz.blockFilter = "all";
+  state.quiz.vlFilter = "all";
+  state.quiz.poolMode = "daily_today";
+  state.quiz.tagFilter = "all";
   saveState();
   pickNextQuizQuestion(null);
 });
